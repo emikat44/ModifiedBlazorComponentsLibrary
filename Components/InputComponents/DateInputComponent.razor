@@ -1,0 +1,191 @@
+﻿@if (InLineLabel)
+{
+    <div class="DateInputComponent-row">
+        <div class="DateInputComponent-label" style="@LabelCss">@Label&nbsp;</div>
+        <div class="DateInputComponent-input">
+            <Tooltip Title="@ToolTip" Placement="TooltipPlacement.Bottom">
+                <DateInput @bind-Value=@DateOutput Placeholder="@Placeholder" Class="DateInputComponent-object" Disabled=@Disabled></DateInput>
+            </Tooltip>
+        </div>
+        @if (Type == "DateTime")
+        {
+            <div class="">
+                <TimeInput TValue="TimeOnly?" @bind-Value="@DateOutputTime" Disabled=@Disabled />
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="DateInputComponent-label" style="@LabelCss">@Label&nbsp;</div>
+    <div class="DateInputComponent-row">
+        <div class="DateInputComponent-input">
+            <Tooltip Title="@ToolTip" Placement="TooltipPlacement.Bottom">
+                <DateInput @bind-Value=@DateOutput Placeholder="@Placeholder" Class="DateInputComponent-object" Disabled=@Disabled></DateInput>
+            </Tooltip>
+        </div>
+        @if (Type == "DateTime")
+        {
+            <div class="">
+                <TimeInput TValue="TimeOnly?" @bind-Value="@DateOutputTime" Disabled=@Disabled />
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string Label { get; set; }
+    [Parameter] public DateTime? InitDate { get; set; } = null;
+    [Parameter] public string Placeholder { get; set; } = "dd-mm-yyyy";
+    [Parameter] public string LabelCss { get; set; } = "";
+    [Parameter] public string Type { get; set; } = "DateOnly";
+    [Parameter] public string? ToolTip { get; set; } = "";
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public Action? onChange { get; set; }
+    [Parameter] public bool InLineLabel { get; set; } = false;
+
+    private string? dateOutput { get; set; }
+    private TimeOnly? dateOutputTime { get; set; }
+    [Parameter]
+    public TimeOnly? DateOutputTime
+    {
+        get { return dateOutputTime; }
+        set
+        {
+            if (value == null && dateOutputTime == null)
+            {
+                return;
+            }
+            else if (value == null && dateOutputTime != null)
+            {
+                dateOutputTime = null;
+                if(DateOutput!=null && Type=="DateTime")
+                {
+                    DateOutput = DateOutput.Value.Date;
+                }
+                if (DateOutputTimeChanged.HasDelegate)
+                {
+                    DateOutputTimeChanged.InvokeAsync(null);
+                    onChange?.Invoke();
+                }
+                return;
+            }
+            else if (value != null && dateOutputTime != value)
+            {
+                if (DateOutputChanged.HasDelegate)
+                {
+                    DateOutputTimeChanged.InvokeAsync(value);
+                    dateOutputTime = value;
+                    if (DateOutput != null && Type == "DateTime")
+                    {
+                        DateTime newDate = ((DateTime)DateOutput).Date;
+                        newDate = newDate.AddHours(dateOutputTime?.Hour ?? 0).AddMinutes(dateOutputTime?.Minute ?? 0).AddSeconds(dateOutputTime?.Second ?? 0);
+                        dateOutput = DateToStr(newDate);
+                        DateOutputChanged.InvokeAsync(newDate);
+                    }
+                    onChange?.Invoke();
+                }
+            }
+        }
+    }
+    [Parameter]
+    public EventCallback<TimeOnly?> DateOutputTimeChanged { get; set; }
+    [Parameter]
+    public DateTime? DateOutput 
+    {
+        get { return StrToDate(dateOutput); }
+        set
+        {
+            if(value==null && dateOutput==null)
+            {
+                return;
+            }
+            else if (value==null && dateOutput!=null)
+            {
+                dateOutput = null;
+                dateOutputTime = null;
+                if (DateOutputChanged.HasDelegate)
+                {
+                    DateOutputChanged.InvokeAsync(null);
+                    onChange?.Invoke();
+                }
+                return;
+            }
+            else if (value != null && StrToDate(dateOutput) != value)
+            {
+                DateTime? oldValue = StrToDate(dateOutput);
+                DateTime newValue = (DateTime)value;
+                if (Type == "DateTime")
+                {
+                    newValue = (DateTime)newValue.AddHours(dateOutputTime?.Hour ?? 0).AddMinutes(dateOutputTime?.Minute ?? 0).AddSeconds(dateOutputTime?.Second ?? 0);
+                }
+                if(oldValue!=newValue)
+                {
+                    if (DateOutputChanged.HasDelegate)
+                    {
+                        DateOutputChanged.InvokeAsync(newValue);
+                        dateOutput = DateToStr(newValue);
+                        DateOutput = newValue;
+                        onChange?.Invoke();
+                    }
+                }
+            }
+        }
+    } 
+
+    [Parameter]
+    public EventCallback<DateTime?> DateOutputChanged { get; set; }
+    private void LoadComponent(ChangeEventArgs __e)
+    {
+        if(__e?.Value!=null && __e.Value.ToString() != "")
+        {
+            DateTime? value = StrToDate(__e?.Value?.ToString());
+            dateOutput = DateToStr(value);
+            DateOutputChanged.InvokeAsync(StrToDate(dateOutput));
+        }
+        else
+        {
+            dateOutput = null;
+            DateOutputChanged.InvokeAsync(null);
+        }
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        if (InitDate != null)
+        {
+            dateOutput = DateToStr(InitDate);
+            dateOutputTime = TimeOnly.FromDateTime((DateTime)InitDate);
+            DateOutputChanged.InvokeAsync(StrToDate(dateOutput));
+        }
+
+    }
+
+    DateTime? StrToDate(string? stringDate)
+    {
+        if(string.IsNullOrEmpty(stringDate))
+        {
+            return null;
+        }
+        else
+        {
+            return DateTime.Parse(stringDate, null, System.Globalization.DateTimeStyles.RoundtripKind);
+        }
+
+    }
+
+    string? DateToStr(DateTime? Date)
+    {
+        if (Date != null && Date.ToString() != "")
+        {
+            return ((DateTime)Date).ToString("o");
+        }
+        else
+        {
+            return null;
+        }
+
+    }
+
+}

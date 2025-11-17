@@ -1,0 +1,100 @@
+﻿
+
+<SelectBaseComponentV1 LabelText="@Label"
+                       SelectOptions="@titleTypeSelectOptions"
+                       PlaceholderText="@Placeholder"
+                       InLineLabel="@InLineLabel"
+                       Disabled="@Disabled"
+                       @bind-SelectedOutputInputValue="@selectedUniqueID"
+                       onChange="@(()=>TriggerSelectOutputChange())">
+</SelectBaseComponentV1>
+
+
+@code {
+    private List<string> titleTypeOptions = new List<string>();
+    private List<UISelectOptions> titleTypeSelectOptions = new List<UISelectOptions>();
+
+    [Parameter] public bool InLineLabel { get; set; } = false;
+    [Parameter] public string Label { get; set; } = "Title";
+    [Parameter] public string Placeholder { get; set; } = "";
+    [Parameter] public bool Disabled { get; set; } = false;
+
+    private string? selectedUniqueID = null;
+
+    [Parameter]
+    public string? SelectedUniqueID
+    {
+        get { return selectedUniqueID; }
+        set
+        {
+            if (!(selectedUniqueID == value))
+            {
+                bool equalValues = false;
+                equalValues = selectedUniqueID == value;
+                selectedUniqueID = value;
+
+                if (SelectedUniqueIDChanged.HasDelegate && !equalValues)
+                {
+                    SelectedUniqueIDChanged.InvokeAsync(selectedUniqueID);
+                }
+            }
+        }
+    }
+
+    [Parameter]
+    public EventCallback<string?> SelectedUniqueIDChanged { get; set; }
+
+    [Parameter]
+    public string? SelectOutput
+    {
+        get { return SelectedUniqueID; }
+        set
+        {
+            if (!(SelectedUniqueID == value))
+            {
+                bool equalValues = false;
+                equalValues = SelectedUniqueID == value;
+                SelectedUniqueID = value;
+
+                if (SelectOutputChanged.HasDelegate && !equalValues)
+                {
+                    SelectOutputChanged.InvokeAsync(SelectedUniqueID);
+                }
+            }
+        }
+    }
+
+    [Parameter]
+    public EventCallback<string?> SelectOutputChanged { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        selectedUniqueID = SelectedUniqueID;
+        await InitSetup();
+    }
+
+    private async Task InitSetup()
+    {
+
+        titleTypeOptions = new List<string> { "MR.", "DR.", "MRS.", "MS." };
+
+        foreach (var item in titleTypeOptions)
+        {
+
+            titleTypeSelectOptions.Add(new UISelectOptions
+                {
+                    ItemName = item,
+                    ItemValue = item
+                });
+        }
+    }
+
+    void TriggerSelectOutputChange()
+    {
+        string selectedObject = selectedUniqueID ?? "";
+        SelectOutputChanged.InvokeAsync(selectedObject);
+        // Console.WriteLine("TriggerSelectOutputChange: " + selectedState?.name);
+        StateHasChanged();
+        // GetValues();
+    }
+}

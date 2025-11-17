@@ -1,0 +1,532 @@
+﻿@using Corp.Portal.Models.Reports
+@inject clientAgent CA
+
+<div class="ClientMemosComponent-Row ClientMemosComponent-Notes">
+    <div class="ClientMemosComponent-Center">
+        <div class="ClientMemosComponent-header">Notes</div>
+        <DialogComponent @ref="newNotePopUp" HeaderText="Add Note" FooterButtonsOn=true PopupTrigger="Button" Label="add note" SaveButtonLabel="save note" onSaveButtonClick="@(()=>SaveNewNote())">
+            <BodyContent>
+                <div class="ClientMemosComponent-Row2" style="font-weight:bold; justify-content: center;">Message Type</div>
+                <div class="ClientMemosComponent-Row2 ClientMemosComponent-Center">
+                    <div class="ClientMemosComponent-Padding"><CheckboxInput01Component Label="Left Message" @bind-TextOutput=@LeftMessage HorizontalView=true onClick="@(()=>MessageTypeChecked("Left Message"))"></CheckboxInput01Component></div>
+                    <div class="ClientMemosComponent-Padding"><CheckboxInput01Component Label="Spoke To" @bind-TextOutput=@SpokeTo HorizontalView=true onClick="@(() =>MessageTypeChecked("Spoke To"))"></CheckboxInput01Component></div>
+                    <div><CheckboxInput01Component Label="Called, No Message" @bind-TextOutput=@CalledNoMessage HorizontalView=true onClick="@(() =>MessageTypeChecked("Called, No Message"))"></CheckboxInput01Component></div>
+                </div>
+                <div class="ClientMemosComponent-Row2 ClientMemosComponent-Center">
+                    <div class="ClientMemosComponent-Padding"><CheckboxInput01Component Label="Emailed" @bind-TextOutput=@Emailed HorizontalView=true onClick="@(() =>MessageTypeChecked("Emailed"))"></CheckboxInput01Component></div>
+                    <div class="ClientMemosComponent-Padding"><CheckboxInput01Component Label="Note Only" @bind-TextOutput=@NoteOnly HorizontalView=true onClick="@(() =>MessageTypeChecked("Note Only"))"></CheckboxInput01Component></div>
+                    <div><CheckboxInput01Component Label="Housing" @bind-TextOutput=@Housing HorizontalView=true onClick="@(() =>MessageTypeChecked("Housing"))"></CheckboxInput01Component></div>
+                </div>
+                <div class="ClientMemosComponent-Row2">
+                    <div class="ClientMemosComponent-MemoInput"><TextAreaInputComponent Label="Memo" @bind-TextOutput="@NewMemo.Memo" HorizontalView=true></TextAreaInputComponent></div>
+                </div>
+            </BodyContent>
+        </DialogComponent>
+        <DialogComponent @ref="newHousingPopUp" HeaderText="Add Housing Note" FooterButtonsOn=true PopupTrigger="" SaveButtonLabel="save note" onSaveButtonClick="@(() => SaveNewNote())">
+            <BodyContent>
+                <div class="ClientMemosComponent-Row2">
+                    <div class="ClientMemosComponent-Padding">Message Type: Housing</div>
+                </div>
+                @* <div class="ClientMemosComponent-Row2"> *@
+                    <div class="ClientMemosComponent-Padding">Housing&nbsp;Options:</div>
+                    @if (inetUserH || CA.Session.IsAdmin)
+                    {
+                        @foreach (HousingOptionsCheckBox housingOption in HousingOptions)
+                        {
+                            <div class="ClientMemosComponent-Padding"><CheckboxInput01Component Label="@housingOption.OptionText" @bind-TextOutput=@housingOption.OptionSelected HorizontalView=true onClick="@(() => MessageTypeChecked("HousingOption"))"></CheckboxInput01Component></div>
+                        }
+                    }
+                    else
+                    {
+                        string housingDisp = "";
+                        @foreach (HousingOptionsCheckBox housingOption in HousingOptions)
+                        {
+                            if (myClient.Housing != null && myClient.Housing.IndexOf(housingOption.OptionValue) >= 0)
+                            {
+                                if (housingDisp.Length > 0) { housingDisp += ", "; }
+                                housingDisp += housingOption.OptionText;
+                            }
+                            <div class="ClientMemosComponent-Padding">@housingDisp</div>
+                        }
+                    }
+                @* </div> *@
+                <div class="ClientMemosComponent-Row2">
+                    <div class="ClientMemosComponent-MemoInput"><TextAreaInputComponent Label="Memo" @bind-TextOutput="@NewMemo.Memo" HorizontalView=true></TextAreaInputComponent></div>
+                </div>
+            </BodyContent>
+        </DialogComponent>
+        <SelectNoteTypesComponent @bind-SelectedUniqueID="@NoteFilter"
+                                  Label="Show:"
+                                  InLineLabel=true
+                                  onChange="@FilterNotes"></SelectNoteTypesComponent>
+    </div>
+    
+    @if (myClientMemosFiltered.Count == 0 && !isLoading)
+    {
+        <div>There are no notes for this Client.</div>
+    }
+    else if(isLoading)
+    {
+        <div>Loading...</div>
+    }
+    else
+    {
+        <table style="table-layout:fixed;">
+
+        
+        @foreach (ClientMemoReport memo in myClientMemosFiltered)
+        {
+            <tr style="width:100%;">
+                <td style="padding-right:1em; width: 180px;">@memo.ClientMemoDtoV01?.CreatedDate?.ToString("MM/dd/yy hh:mm tt")</td>
+                    <td style="padding-right:1em; width: 80px;"><Tooltip Title="@memo.Name">@memo.Initials</Tooltip></td>
+                @if (memo.allowedIt)
+                {
+                    <DialogComponent @ref="editNotePopUp" HeaderText="Edit Note" FooterButtonsOn=true PopupTrigger="Link" Label="@memo.memoText" SaveButtonLabel="save note" onSaveButtonClick="@(()=>UpdateNote(memo))" showDeleteButton="@memo.showDelButton" onDeleteButtonClick ="@(()=>DeleteNote(memo))">
+                        <BodyContent>
+                            <div class="ClientMemosComponent-Row2">
+                                <div class="ClientMemosComponent-Padding">Created By: @memo.Name</div>
+                                <div>Created On: @memo.ClientMemoDtoV01?.CreatedDate?.ToString("MM/dd/yy hh:mm tt")</div>
+                            </div>
+                            <div class="ClientMemosComponent-Row2">
+                                <div>Message Type:&nbsp;</div>
+                                    @if(memo.ClientMemoDtoV01?.LastMessageType!=null && memo.ClientMemoDtoV01?.LastMessageType?.Length>0)
+                                    {
+                                        <div>@memo.ClientMemoDtoV01?.LastMessageType</div>
+                                    }
+                                    else
+                                    {
+                                        <div>Note Only</div>
+                                    }
+                            </div>
+                            @if(memo.ClientMemoDtoV01.LastMessageType.IndexOf("Housing")>=0)
+                            {
+                                    if (inetUserH || CA.Session.IsAdmin)
+                                    {
+                                        @foreach (HousingOptionsCheckBox housingOption in memo.HousingOptionsCheckBox)
+                                        {
+                                            <div class="ClientMemosComponent-Padding"><CheckboxInput01Component Label="@housingOption.OptionText" @bind-TextOutput=@housingOption.OptionSelected HorizontalView=true onClick="@(() => MessageTypeChecked("HousingOption"))"></CheckboxInput01Component></div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        string housingDisp = "";
+                                        @foreach (HousingOptionsCheckBox housingOption in memo.HousingOptionsCheckBox)
+                                        {
+                                            if (myClient.Housing != null && myClient.Housing.IndexOf(housingOption.OptionValue) >= 0)
+                                            {
+                                                if (housingDisp.Length>0) { housingDisp += ", "; }
+                                                housingDisp += housingOption.OptionText;
+                                            }
+                                            <div class="ClientMemosComponent-Padding">@housingDisp</div>
+                                        }
+                                    }
+                            }
+                            <div class="ClientMemosComponent-Row2">
+                                <div class="ClientMemosComponent-MemoInput"><TextAreaInputComponent Label="Memo" @bind-TextOutput="@memo.memoText" HorizontalView=true></TextAreaInputComponent></div>
+                            </div>
+                        </BodyContent>
+                    </DialogComponent>
+                }
+                else
+                {
+
+                    <td>@memo.memoText</td>
+                }
+            </tr>
+        }
+        </table>
+    }
+    
+</div>
+
+
+@code {
+    [Parameter] public Guid ClientID { get; set; }
+    [Parameter] public int? ForID { get; set; }
+
+    private DialogComponent? newNotePopUp;
+    private DialogComponent? editNotePopUp;
+    private DialogComponent? newHousingPopUp;
+
+    bool inetuserElevated = false;
+    bool inetUser = false;
+    bool inetClient = false;
+    bool isLoading = true;
+    bool showDelButton = false;
+    bool olStore = false;
+    bool olClient = false;
+    bool checkFirstContact = false;
+    bool checkFirstMessage = false;
+    bool inetUserH = false;
+
+    int? LeftMessage = 0;
+    int? SpokeTo = 0;
+    int? CalledNoMessage = 0;
+    int? Emailed = 0;
+    int? NoteOnly = 1;
+    int? Housing = 0;
+
+    ClientDtoV01 myClient = new ClientDtoV01();
+    List<ClientMemoDtoV01> myClientMemos = new List<ClientMemoDtoV01>();
+    List<ClientMemoReport> myClientMemosFiltered = new List<ClientMemoReport>();
+    List<AllUsersDtoV01> DistinctUsers = new List<AllUsersDtoV01>();
+    List<HousingOptionDtoV01> AllHousingOptions = new List<HousingOptionDtoV01>();
+    List<HousingOptionsCheckBox> HousingOptions = new List<HousingOptionsCheckBox>();
+
+    ClientMemoDtoV01 NewMemo = new ClientMemoDtoV01();
+
+    public class UserInfo
+    {
+        public string? Initials { get; set; }
+        public string? FirstName { get; set; }
+        public string? LastName { get; set; }
+    }
+
+    public string NoteFilter { get; set; } = "All Notes";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (ForID == null) { ForID = CA.Session.userid; }
+
+        inetuserElevated = CA.Session.IsInternetUser && CA.Session.userrights?.IndexOf(",26,") >= 0 ? true : false;
+        inetUser = CA.Session.IsInternetUser;
+
+        inetUserH = inetuserElevated;
+
+        myClient = await CA.ClientGet(ClientID);
+
+        olStore = CA.Session.StoreGroups?.IndexOf("|" + CA.Session.storeid + ":Online|") >= 0 ? true : false;
+
+        if (myClient!=null && myClient.ClientID != Guid.Empty)
+        {
+            inetUser = olStore && myClient.StoreID1 == 12 ? true : inetUser;
+            olClient = CA.Session.StoreGroups?.IndexOf("|" + myClient.StoreID1 + ":Online|") >= 0 ? true : false;
+            inetClient = myClient.StoreID1 == 12 ? true : false;
+            inetClient = olClient && CA.Session.userrights?.IndexOf(",14,") >= 0 ? true : inetClient;
+            inetUserH = olStore && myClient.StoreID1 == 12 ? true : inetUserH;
+
+            if (inetClient)
+            {
+                checkFirstContact = (myClient.firstcontactdate == null && inetClient) ? true : false;
+                checkFirstMessage = (myClient.messagedate == null && inetClient) ? true : false;
+            }
+
+            AllHousingOptions = await CA.HousingOptionGet(null, "ALL");
+            foreach(HousingOptionDtoV01 housingOption in AllHousingOptions)
+            {
+                HousingOptionsCheckBox checkBox = new HousingOptionsCheckBox();
+                checkBox.OptionText = housingOption.OptionText;
+                checkBox.HousingOptionID = housingOption.HousingOptionID;
+                checkBox.OptionValue = housingOption.OptionValue;
+                checkBox.OptionSelected = (myClient.Housing != null && myClient.Housing.IndexOf(housingOption.OptionValue) >= 0) ? 1 : 0;
+                HousingOptions.Add(checkBox);
+            }
+        }
+
+        await CallMyClientMemos();
+
+
+        isLoading = false;
+
+        StateHasChanged();
+
+    }
+
+    public async Task<UserInfo> GetMemoInitials(int? userID)
+    {
+        UserInfo response = new UserInfo();
+        if(userID!=null)
+        {
+            AllUsersDtoV01 myUser = DistinctUsers.Where(x => x.UserID == userID).FirstOrDefault();
+            if(myUser?.Initials == null || myUser.Initials.Length==0)
+            {
+                string firstInitial = myUser?.FirstName !=null && myUser.FirstName.Length>0 ? myUser.FirstName.Substring(0, 1).ToUpper() : "";
+                string middleInitial = myUser?.MiddleName != null && myUser.MiddleName.Length > 0 ? myUser.MiddleName.Substring(0, 1).ToUpper() : "";
+                string lastInitial = myUser?.LastName != null && myUser.LastName.Length > 0 ? myUser.LastName.Substring(0, 1).ToUpper() : "";
+                response.Initials = firstInitial + middleInitial + lastInitial;
+            }
+            else
+            {
+                response.Initials = myUser.Initials.ToUpper();
+            }
+            response.FirstName = myUser.FirstName;
+            response.LastName = myUser.LastName;
+        }
+
+
+        return response;
+    }
+
+    public string GetMemoClass(ClientMemoDtoV01 memoDto)
+    {
+        string response = "note ";
+        if (memoDto.CreatedBy == 1 || memoDto.CreatedBy == 765 || memoDto.Memo?.ToUpper().IndexOf("CLICKED TO CALL") >= 0)
+        {
+            response += "sys ";
+        }
+        if (memoDto.Memo?.ToUpper().IndexOf("TEXT")>=0)
+        {
+            response += "sys text ";
+            if (memoDto.Memo?.ToUpper().IndexOf("TEXT TO CLIENT") >= 0)
+            {
+                response += "text-to ";
+            }
+            if (memoDto.Memo?.ToUpper().IndexOf("TEXT FROM CLIENT") >= 0)
+            {
+                response += "text-from ";
+            }
+        }
+        if (memoDto.Memo?.ToUpper().IndexOf("ONELEASEAPP") >= 0)
+        {
+            response += "oneleaseapp ";
+        }
+        if (memoDto.LastMessageType == "Housing")
+        {
+            response += "housing ";
+        }
+        response = response.Trim();
+
+        return response;
+    }
+
+    public async Task FilterNotes(string NoteFilter)
+    {
+        myClientMemosFiltered = new List<ClientMemoReport>();
+
+        // Console.WriteLine("ClientMemosComponent FilterNotes start: " + NoteFilter);
+
+        foreach(ClientMemoDtoV01 memo in myClientMemos)
+        {
+            bool showNote = false;
+            string noteClass = GetMemoClass(memo);
+            @if (NoteFilter == "All Notes" || noteClass.Length == 0) { showNote = true; }
+            else if (NoteFilter == "System Notes" && noteClass.IndexOf("sys") >= 0 && noteClass.IndexOf("!") < 0) { showNote = true; }
+            else if (NoteFilter == "Non-System Notes" && !(noteClass.IndexOf("sys") >= 0 && noteClass.IndexOf("!") < 0)) { showNote = true; }
+            else if (NoteFilter == "Text Messages" && noteClass.IndexOf("text") >= 0) { showNote = true; }
+            else if (NoteFilter == "Text to Client" && noteClass.IndexOf("text-to") >= 0) { showNote = true; }
+            else if (NoteFilter == "Text from Client" && noteClass.IndexOf("text-from") >= 0) { showNote = true; }
+            else if (NoteFilter == "OneLeaseApp" && noteClass.IndexOf("oneleaseapp") >= 0) { showNote = true; }
+            else if (NoteFilter == "Housing" && noteClass.IndexOf("housing") >= 0) { showNote = true; }
+
+            if(showNote)
+            {
+                string memoText = "";
+                if (memo.Memo == null || memo.Memo.Length == 0) { memoText = "[EMPTY]"; }
+                else { memoText = memo.Memo.Trim(); }
+                bool editDate = memo.CreatedDate <= myClient.CreatedDate;
+                if (editDate && memo.CreatedBy == 765 && (CA.Session.IsAdmin || inetUser))
+                {
+                    showDelButton = true;
+                }
+
+                UserInfo nameInfo = await GetMemoInitials(memo.CreatedBy);
+                ClientMemoReport newItem = new ClientMemoReport();
+                newItem.ClientMemoDtoV01 = memo;
+                newItem.Initials = nameInfo.Initials;
+                newItem.Name = nameInfo.FirstName + " " + nameInfo.LastName;
+                newItem.allowedIt = CA.Session.IsAdmin || CA.Session.IsStoreManager || (inetuserElevated && editDate);
+                newItem.useHousingEdit = memo.LastMessageType == "Housing" ? true : false;
+                newItem.memoText = memoText;
+
+                if (noteClass.IndexOf("housing") >= 0)
+                {
+                    newItem.HousingOptionsCheckBox = new List<HousingOptionsCheckBox>();
+                    foreach (HousingOptionDtoV01 housingOption in AllHousingOptions)
+                    {
+                        HousingOptionsCheckBox checkBox = new HousingOptionsCheckBox();
+                        checkBox.OptionText = housingOption.OptionText;
+                        checkBox.HousingOptionID = housingOption.HousingOptionID;
+                        checkBox.OptionValue = housingOption.OptionValue;
+                        checkBox.OptionSelected = (myClient.Housing != null && myClient.Housing.IndexOf(housingOption.OptionValue) >= 0) ? 1 : 0;
+                        newItem.HousingOptionsCheckBox.Add(checkBox);
+                    }
+                }
+
+
+                myClientMemosFiltered.Add(newItem);
+            }
+        }
+        // Console.WriteLine("ClientMemosComponent FilterNotes end");
+
+        StateHasChanged();
+    }
+
+    public async Task GetDistinctUsers()
+    {
+        List<int?> distictUserIDs = myClientMemos.Select(x => x.CreatedBy).Distinct().ToList();
+        foreach(int id in distictUserIDs)
+        {
+            AllUsersDtoV01 usersDtoV01 = (await CA.ALLUsersGet(id, null, null)).FirstOrDefault();
+            DistinctUsers.Add(usersDtoV01);
+        }
+        // Console.WriteLine("DistinctUsers.Count(): " + DistinctUsers.Count());
+    }
+
+    public async Task SaveNewNote()
+    {
+        ClientMemoDtoV01 newMemo = new ClientMemoDtoV01();
+        newMemo.ClientID = ClientID;
+        newMemo.Memo = NewMemo.Memo?.Trim() ?? string.Empty;
+        newMemo.Memomadeby = ForID;
+
+        string LastMessageType = "";
+        if (LeftMessage == 1) { LastMessageType += "Left Message, "; }
+        if (SpokeTo == 1) { LastMessageType += "Spoke To, "; }
+        if (CalledNoMessage == 1) { LastMessageType += "Called, No Message, "; }
+        if (Emailed == 1) { LastMessageType += "Emailed, "; }
+        if (Housing == 1) { LastMessageType += "Housing, "; }
+        LastMessageType = LastMessageType.TrimEnd(',', ' ');
+        if(LastMessageType.Length > 0)
+        {
+            newMemo.LastMessageType = LastMessageType;
+        }
+
+        if(NewMemo.Memo == null || NewMemo.Memo.Length == 0)
+        {
+            Console.WriteLine("No memo text provided, not saving.");
+            return;
+        }
+        else
+        {
+            if (checkFirstContact)
+            {
+                if (SpokeTo == 1)
+                {
+                    if(myClient.firstcontactdate == null)
+                    {
+                        DateTime firstContactDate = DateTime.Now;
+                        firstContactDate = firstContactDate.AddMonths(1);
+                        myClient.firstcontactdate = firstContactDate;
+                        myClient.FirstContactID = CA.Session.userid;
+                        bool updateClient1 = await CA.ClientUpdate(myClient);
+                    }
+                }
+            }
+            if (checkFirstMessage)
+            {
+                if (LeftMessage == 1 || SpokeTo == 1 || CalledNoMessage == 1 || Emailed == 1)
+                {
+                    if (myClient.messagedate == null)
+                    {
+                        DateTime messageDate = DateTime.Now;
+                        messageDate = messageDate.AddMonths(1);
+                        myClient.messagedate = messageDate;
+                        bool updateClient2 = await CA.ClientUpdate(myClient);
+                    }
+                }
+
+            }
+            if (Housing == 1)
+            {
+                myClient.Housing = "";
+                myClient.Housing = string.Join(",", HousingOptions.Where(x => x.OptionSelected == 1).Select(x => x.OptionValue).ToList());
+                if(myClient.Housing.Length > 0)
+                {
+                    newMemo.Memo = " Housing: " + newMemo.Memo;
+                }
+            }
+
+            bool saveMemo = await CA.ClientMemoUpdate(newMemo);
+            myClient.LastMessageType = LastMessageType;
+            myClient.LastMessageDate = DateTime.Now;
+            myClient.LastMessageEmail = Emailed;
+            myClient.LastMessageOther = (LeftMessage == 1 || SpokeTo == 1 || CalledNoMessage == 1 || Housing == 1) ? 1 : 0;
+
+            bool updateClient3 = await CA.ClientUpdate(myClient);
+
+        }
+
+        //Reset and Update values
+        await CallMyClientMemos();
+        NewMemo = new ClientMemoDtoV01();
+        LeftMessage = 0;
+        SpokeTo = 0;
+        CalledNoMessage = 0;
+        Emailed = 0;
+        NoteOnly = 1;
+        Housing = 0;
+        StateHasChanged();
+    }
+
+    public async Task DeleteNote(ClientMemoReport memo)
+    {
+        Console.WriteLine("Deleting Note: " + memo.memoText);
+        ///clients/code/deleteclientmemo.asp
+    }
+
+    public async Task UpdateNote(ClientMemoReport memo)
+    {
+        memo.ClientMemoDtoV01.Memo = memo.memoText;
+        if (memo.HousingOptionsCheckBox != null && memo.HousingOptionsCheckBox.Where(x => x.OptionSelected == 1).Select(x => x.OptionValue).ToList().Count > 0)
+        {
+            if(memo.memoText?.IndexOf("Housing:") < 0)
+            {
+                memo.ClientMemoDtoV01.Memo = "Housing: " + memo.memoText;
+            }
+        }
+        bool updateMemo = await CA.ClientMemoUpdate(memo.ClientMemoDtoV01);
+    }
+
+    public async Task MessageTypeChecked(string value)
+    {
+        switch (value) {
+            case "Left Message":
+                if(LeftMessage==1) { NoteOnly =0; }
+                if ((NewMemo.Memo == null || NewMemo.Memo.Length == 0) && LeftMessage == 1) { NewMemo.Memo = value; }
+                break;
+            case "Spoke To":
+                if (SpokeTo == 1) { NoteOnly = 0; }
+                if ((NewMemo.Memo == null || NewMemo.Memo.Length == 0) && SpokeTo == 1) { NewMemo.Memo = value; }
+                break;
+            case "Called, No Message":
+                if (CalledNoMessage == 1) { NoteOnly = 0; }
+                if ((NewMemo.Memo == null || NewMemo.Memo.Length == 0) && CalledNoMessage == 1) { NewMemo.Memo = value; }
+                break;
+            case "Emailed":
+                if (Emailed == 1) { NoteOnly = 0; }
+                if ((NewMemo.Memo == null || NewMemo.Memo.Length == 0) && Emailed == 1) { NewMemo.Memo = value; }
+                break;
+            case "Note Only":
+                if (NoteOnly == 1) { 
+                    LeftMessage = 0;
+                    SpokeTo = 0;
+                    CalledNoMessage = 0;
+                    Emailed = 0;
+                    Housing = 0;
+                }
+                break;
+            case "Housing":
+                if (Housing == 1)
+                {
+                    await newNotePopUp.Close();
+                    await newHousingPopUp.Open();
+                    LeftMessage = 0;
+                    SpokeTo = 0;
+                    CalledNoMessage = 0;
+                    Emailed = 0;
+                    NoteOnly = 1;
+                }
+                break;
+            default:
+                break;
+        }
+
+        StateHasChanged();
+    }
+
+    public async Task CallMyClientMemos()
+    {
+        isLoading = true; StateHasChanged();
+
+        myClientMemos = (await CA.ClientMemoGet(ClientID, null)).OrderByDescending(m => m.CreatedDate).ToList();
+
+        NoteFilter = "All Notes";
+
+        await GetDistinctUsers();
+
+        await FilterNotes(NoteFilter);
+
+        isLoading = false; StateHasChanged();
+    } 
+
+}

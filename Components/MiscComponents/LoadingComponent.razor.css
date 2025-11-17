@@ -1,0 +1,22 @@
+﻿div.base {
+    width: 100%;
+    height: 100%;
+}
+
+div.backgroundBlack {
+    background-color: black;
+}
+
+div.position1 {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-50%);
+}
+div.iconDetails {
+    color: white; 
+    text-align: center;
+}
+div.loading {
+    padding: 0em 0em 1em 0em;
+}

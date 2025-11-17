@@ -1,0 +1,54 @@
+﻿@using System.Numerics
+@typeparam TValue
+
+@if(!InLineLabel)
+{
+    <div class="NumberInputComponent-label">@Label</div>
+    <div class="input">
+        <input type="@_InputType" @bind="NumberOutput" title="@ToolTip" class="NumberInputComponent-inputbox" step="@Step" @onclick="@OnClick" @onblur="@OnBlur" disabled="@Disabled" />
+    </div>
+}
+
+@if (InLineLabel)
+{
+    <div class="NumberInputComponent-HorizontalView">
+        <div class="NumberInputComponent-label">@Label</div>
+        <div class="input" >
+            <input type="@_InputType" @bind="NumberOutput" title="@ToolTip" class="NumberInputComponent-inputbox" step="@Step" @onclick="@OnClick" @onblur="@OnBlur" disabled="@Disabled">
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Label { get; set; }
+    [Parameter] public string ToolTip { get; set; } = "";
+    [Parameter] public bool InLineLabel { get; set; } = false;
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public Action? onClick { get; set; }
+    [Parameter] public Action? onBlur { get; set; }
+    [Parameter] public double Step { get; set; } = 1;
+    private string _InputType { get; set; } = "number";
+    private TValue? _numberOutput { get; set; }
+    [Parameter] public EventCallback<TValue?> NumberOutputChanged { get; set; }
+    [Parameter] public TValue? NumberOutput
+    {
+        get { return _numberOutput; }
+        set
+        {
+            bool equalValues = false;
+            if(_numberOutput==null && value == null) { equalValues = true; }
+            else if (_numberOutput != null && _numberOutput.Equals(value)) { equalValues = true; }
+            if (!equalValues)
+            {
+                _numberOutput = value;
+                if (NumberOutputChanged.HasDelegate) { NumberOutputChanged.InvokeAsync(_numberOutput); }
+            }
+        }
+    }
+    public async Task OnClick() { onClick?.Invoke(); }
+    public async Task OnBlur() { onBlur?.Invoke(); }
+}
+
+
+
+

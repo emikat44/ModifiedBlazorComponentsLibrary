@@ -1,0 +1,13 @@
+﻿div.dialogPosition {
+    position: absolute;
+    z-index: 2000 !important;
+}
+
+div.backgroundColor {
+    background-color: white;
+}
+
+div.scrollable1 {
+    height: 250px;
+    overflow: scroll;
+}

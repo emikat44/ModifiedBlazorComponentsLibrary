@@ -1,0 +1,186 @@
+﻿@if (InLineLabel)
+{
+    <div id="labelPosition" class="SelectBaseComponent-horrizontalLabel" style="@_verticalLabelStyle">
+            @if (!NoLabel)
+            {
+                <div class="SelectBaseComponent-label" style="@LabelStyle">@LabelText&nbsp;</div>
+            }
+            @if (SelectOptions == null || SelectOptions.Count==0)
+            {
+                <div style="color:grey">Loading...</div>
+            }
+            else
+            {
+                <div class="SelectBaseComponent-input" style="@_inputStyle">
+                    <Tooltip Title="@ToolTip">
+                        @if(AllowSearch)
+                        {
+                            <SearchSelectComponent 
+                                Items="@SelectOptions" 
+                                Placeholder="@PlaceholderText" 
+                                OnItemSelected="OnItemSelected" 
+                                Disabled=@Disabled>
+                            </SearchSelectComponent>
+                        }
+                        else
+                        {
+                            <select value="@_selectedOutputInputValue" style="@_inputStyle" disabled="@Disabled" @onchange="TriggerSelectedOutputUniqueIDChange">
+                            @if(AllowNull) {<option value="" selected>@PlaceholderText</option>}
+                            @foreach (UISelectOptions item in SelectOptions)
+                            {
+                                <option value="@item.ItemValue">
+                                    @item.ItemName
+                                </option>
+                            }
+                            </select>
+                        }
+                    </Tooltip>
+                </div>
+            }
+    </div>
+}
+else if (!InLineLabel)
+{
+    <div id="labelPosition" class="SelectBaseComponent-verticalLabel" style="@_verticalLabelStyle">
+        @if (!NoLabel)
+        {
+            <div class="SelectBaseComponent-label" style="@LabelStyle">@LabelText&nbsp;</div>
+        }
+        @if (SelectOptions == null || SelectOptions.Count == 0)
+        {
+            <div style="color:grey">Loading...</div>
+        }
+        else
+        {
+            <div class="SelectBaseComponent-input" style="@_inputStyle">
+                <Tooltip Title="@ToolTip">
+                    @if (AllowSearch)
+                    {
+                        <SearchSelectComponent Items="@SelectOptions"
+                                               Placeholder="@PlaceholderText"
+                                               OnItemSelected="OnItemSelected"
+                                               Disabled=@Disabled>
+                        </SearchSelectComponent>
+                    }
+                    else
+                    {
+                        <select value="@_selectedOutputInputValue" style="@_inputStyle" disabled="@Disabled" @onchange="TriggerSelectedOutputUniqueIDChange">
+                            @if (AllowNull)
+                            {
+                                <option value="" selected>@PlaceholderText</option>
+                            }
+                            @foreach (UISelectOptions item in SelectOptions)
+                            {
+                                <option value="@item.ItemValue">
+                                    @item.ItemName
+                                </option>
+                            }
+                        </select>
+                    }
+                </Tooltip>
+            </div>
+        }
+    </div>
+}
+
+
+
+@* 
+<SelectBaseComponentV1 LabelText="@Label"
+                       SelectOptions="@statusSelectOptions"
+                       PlaceholderText="@Placeholder"
+                       InLineLabel="@InLineLabel"
+                       @bind-SelectedOutputUniqueID="@selectedUniqueID"
+                       onChange="@(()=>TriggerSelectOutputChange())"
+                       LabelStyle="@LabelCss"
+                       Disabled="@Disabled">
+</SelectBaseComponentV1> 
+*@
+
+
+
+
+@code {
+    [Parameter] public string LabelText { get; set; }
+    [Parameter] public string? PlaceholderText { get; set; }
+    [Parameter] public List<UISelectOptions> SelectOptions { get; set; } = new List<UISelectOptions>();
+    [Parameter] public string LabelStyle { get; set; } = "padding-right:none;";
+    [Parameter] public Action onChange { get; set; }
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public string InputStyle { get; set; } = "";
+    [Parameter] public bool NoLabel { get; set; } = false;
+    [Parameter] public string ToolTip { get; set; } = "";
+    [Parameter] public bool AllowNull { get; set; } = true;
+    [Parameter] public bool InLineLabel { get; set; } = false;
+    [Parameter] public bool AllowSearch { get; set; } = false;
+
+    List<UISelectOptions> filteredOptions = new List<UISelectOptions>();
+
+
+
+    private string _labelStyle;
+    string _verticalLabelStyle = "";
+    private string _inputStyle = "width:100%;";
+    private string _inputCss = "min-height: 46px !important;border: 1px solid #aeaeae;";
+
+    private string? _selectedOutputInputValue { get; set; } //Unique ID
+    [Parameter]
+    public string? SelectedOutputInputValue
+    {
+        get { return _selectedOutputInputValue; }
+        set
+        {
+            if (!(value == _selectedOutputInputValue))
+            {
+                _selectedOutputInputValue = value;
+                if (SelectedOutputInputValueChanged.HasDelegate)
+                {
+                    SelectedOutputInputValueChanged.InvokeAsync(_selectedOutputInputValue);
+                }
+                StateHasChanged();
+            }
+        }
+    }
+    [Parameter] public EventCallback<string?> SelectedOutputInputValueChanged { get; set; }
+
+    protected override async void OnInitialized()
+    {
+        _inputStyle += InputStyle;
+        filteredOptions = SelectOptions;
+    }
+
+    void TriggerSelectedOutputUniqueIDChange(ChangeEventArgs e)
+    {
+        string SelectedString = e.Value.ToString();
+        _selectedOutputInputValue = SelectedString;
+        SelectedOutputInputValueChanged.InvokeAsync(SelectedString);
+        onChange?.Invoke();
+        StateHasChanged();
+    }
+    // void FilterStates(KeyboardEventArgs e)
+    // {
+    //     filteredOptions = new List<UISelectOptions>();
+    //     if(string.IsNullOrEmpty(_selectedOutputInputValue))
+    //     {
+    //         filteredOptions = SelectOptions;
+    //         StateHasChanged();
+    //         return;
+    //     }
+    //     filteredOptions = SelectOptions.Where(o => o.ItemName.StartsWith(_selectedOutputInputValue, StringComparison.InvariantCultureIgnoreCase)).ToList();
+    //     filteredOptions.AddRange(SelectOptions.Where(o => o.ItemValue.StartsWith(_selectedOutputInputValue, StringComparison.InvariantCultureIgnoreCase)).ToList());
+    //     StateHasChanged();
+    //     // This method can be implemented to filter the options based on user input
+    //     // Currently left empty for simplicity
+    // }
+
+    private void OnItemSelected(UISelectOptions item)
+    {
+        string SelectedString = item.ItemValue;
+        _selectedOutputInputValue = SelectedString;
+        SelectedOutputInputValueChanged.InvokeAsync(SelectedString);
+        onChange?.Invoke();
+        StateHasChanged();
+    }
+
+
+}

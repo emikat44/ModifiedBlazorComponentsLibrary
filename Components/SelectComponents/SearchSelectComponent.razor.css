@@ -1,0 +1,35 @@
+﻿.autocomplete-container {
+    position: relative;
+    display: inline-block;
+    width: 250px;
+}
+
+.autocomplete-input {
+    width: 100%;
+    padding: 6px 8px;
+    box-sizing: border-box;
+}
+
+.autocomplete-list {
+    position: absolute;
+    z-index: 1000;
+    background: white;
+    border: 1px solid #ccc;
+    width: 100%;
+    max-height: 180px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.autocomplete-item {
+    padding: 6px 8px;
+    cursor: pointer;
+}
+
+    .autocomplete-item:hover,
+    .autocomplete-item.selected {
+        background-color: #0078d7;
+        color: white;
+    }

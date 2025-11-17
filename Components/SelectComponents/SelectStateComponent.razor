@@ -1,0 +1,116 @@
+﻿@inject HttpClient HttpClient
+
+
+<SelectBaseComponentV1 LabelText="@Label"
+        SelectOptions="@_stateSelectOptions"
+        PlaceholderText="Select a State"
+        InLineLabel="@InLineLabel"
+        NoLabel = "@NoLabel"
+        Disabled="@Disabled"
+        Tooltip="@Tooltip"
+                       AllowSearch="@AllowSearch"
+@bind-SelectedOutputInputValue="@_selectedStateName"
+onChange="@(()=>TriggerSelectOutputChange())">
+</SelectBaseComponentV1>
+
+@code {
+    private List<UIStateOption> _stateOptions = new List<UIStateOption>();
+    private List<UISelectOptions> _stateSelectOptions = new List<UISelectOptions>();
+
+    private class UIStateOption
+    {
+        public string abbreviation { get; set; }
+        public string name { get; set; }
+    }
+
+    [Parameter] public bool InLineLabel { get; set; } = false;
+    [Parameter] public bool UseAbr { get; set; } = false;
+    [Parameter] public bool NoLabel { get; set; } = false;
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public string? Tooltip { get; set; } 
+    [Parameter] public string? Label { get; set; } = "State";
+    [Parameter] public bool AllowSearch { get; set; } = false;
+    [Parameter] public Action? OnChange { get; set; }
+
+    private string? _selectedStateName = null;
+
+    [Parameter]
+    public string? SelectOutput
+    {
+        get { return UseAbr ? NameToAbbr(_selectedStateName) : _selectedStateName; }
+        set
+        {
+            bool valuesAreEqual = false;
+            if (_selectedStateName == null && value == null) {  valuesAreEqual = true; }
+            else if ((_selectedStateName != null && value == null) || (_selectedStateName==null && value !=null)) { valuesAreEqual = false; }
+            else { valuesAreEqual = UseAbr ? (NameToAbbr(_selectedStateName)?.ToUpper() == value?.Trim()?.ToUpper()) : (_selectedStateName?.Trim()?.ToUpper() == value?.Trim()?.ToUpper()); }
+
+            if (SelectOutputChanged.HasDelegate && !valuesAreEqual)
+            {               
+                if (UseAbr) {  SelectOutputChanged.InvokeAsync(NameToAbbr(_selectedStateName)); }
+                else  {  SelectOutputChanged.InvokeAsync(_selectedStateName); }
+            }
+        }
+    }
+
+    [Parameter]
+    public EventCallback<string?> SelectOutputChanged { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _selectedStateName = UseAbr ? AbbrToName(SelectOutput) : SelectOutput;
+        await InitSetup();
+    }
+
+    private async Task InitSetup()
+    {
+
+        _stateOptions = await this.HttpClient.GetFromJsonAsync<List<UIStateOption>>("sample-data/USStatelist.json");
+
+        foreach (var item in _stateOptions)
+        {
+            if (AllowSearch && item.abbreviation != null && item.name != null)
+            {
+                _stateSelectOptions.Add(new UISelectOptions
+                {
+                    ItemName = item.name,
+                    ItemValue = item.abbreviation
+                });
+            }
+            else if (!UseAbr && item.name != null)
+            {
+                _stateSelectOptions.Add(new UISelectOptions
+                    {
+                        ItemName = item.name,
+                        ItemValue = item.name.ToString()
+                    });
+            }
+            else if (UseAbr && item.abbreviation != null && item.name != null)
+            {
+                _stateSelectOptions.Add(new UISelectOptions
+                    {
+                        ItemName = item.abbreviation,
+                        ItemValue = item.name.ToString()
+                    });
+            }
+
+        }
+    }
+
+    private string? NameToAbbr(string? stateName)
+    {
+        return _stateOptions.Find(e => e?.GetType().GetProperty("name")?.GetValue(e)?.ToString()?.ToUpper() == stateName?.Trim()?.ToUpper())?.abbreviation;
+    }
+    private string? AbbrToName(string? stateAbbr)
+    {
+        return _stateOptions.Find(e => e?.GetType().GetProperty("abbreviation")?.GetValue(e)?.ToString()?.ToUpper() == stateAbbr?.Trim()?.ToUpper())?.name;
+    }
+    void TriggerSelectOutputChange()
+    {
+        string? selectedObject = UseAbr ? NameToAbbr(_selectedStateName) : _selectedStateName;
+        SelectOutputChanged.InvokeAsync(selectedObject);
+        OnChange?.Invoke();
+        StateHasChanged();
+    }
+
+}

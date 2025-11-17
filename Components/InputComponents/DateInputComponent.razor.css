@@ -1,0 +1,15 @@
+﻿div.DateInputComponent-label {
+    font-size: 0.8em;
+}
+div.DateInputComponent-input {
+    font-size: 0.8em;
+}
+div.DateInputComponent-row {
+    display: inline-flex;
+    text-align-last: center;
+    align-items: center;
+    padding-top: 0.5em;
+}
+input.DateInputComponent-object {
+    font-size: inherit !important;
+}

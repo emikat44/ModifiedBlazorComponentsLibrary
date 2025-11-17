@@ -1,0 +1,13 @@
+﻿input.TextInputComponent-inputbox {
+    width: 100%;
+    border: none;
+    border-bottom: 2px silver inset;
+    height: 24px;
+}
+div.TextInputComponent-label {
+    font-size: 0.8em;
+    padding-top: 0.5em;
+}
+div.TextInputComponent-HorizontalView {
+    display: inline-flex;
+}

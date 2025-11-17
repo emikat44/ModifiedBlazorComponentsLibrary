@@ -1,0 +1,90 @@
+﻿
+<div id="labelPosition" class="@labelStyle" >
+    <div class="SearchSelectBaseComponent-label" style="@labelPadding">@Label</div>
+    <div class="SearchSelectBaseComponent-input">
+        @if(!multiSelect)
+        {
+            <input autocomplete="on" list="list" type="text" placeholder="@Placeholder" @bind="@SelectOutput" style="border: none; border-bottom: 2px silver inset;" />
+            <datalist id="list">
+                @foreach (var item in SelectOptions)
+                {
+                    <option value="@item.ItemName">@item.ItemStatus</option>
+                }
+            </datalist>
+        }
+        @if(multiSelect) //doesnt work yet
+        {
+            
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Label { get; set; }
+    [Parameter]
+    public string Placeholder { get; set; } = "Select/Search";
+    [Parameter]
+    public List<UISelectOptions> SelectOptions { get; set; }
+    [Parameter]
+    public bool multiSelect { get; set; } = false;
+
+    private int? selectOutput { get; set; }
+    private int[]? selectOutputs { get; set; }
+    private string labelStyle;
+    private string labelPadding = "padding-right:none;";
+
+    [Parameter]
+    public int? SelectOutput
+    {
+        get { return selectOutput; }
+        set
+        {
+            if (selectOutput != value)
+            {
+                selectOutput = value;
+                if (SelectOutputChanged.HasDelegate)
+                {
+                    SelectOutputChanged.InvokeAsync(selectOutput);
+                }
+            }
+        }
+    }
+    [Parameter]
+    public int[]? SelectOutputs
+    {
+        get { return selectOutputs; }
+        set
+        {
+            if (selectOutputs != value)
+            {
+                selectOutputs = value;
+                if (SelectOutputsChanged.HasDelegate)
+                {
+                    SelectOutputsChanged.InvokeAsync(selectOutputs);
+                }
+            }
+        }
+    }
+
+    [Parameter]
+    public EventCallback<int?> SelectOutputChanged { get; set; }
+    [Parameter]
+    public EventCallback<int[]?> SelectOutputsChanged { get; set; }
+    [Parameter]
+    public bool VerticalLabel { get; set; } = false;
+
+
+    protected override async void OnInitialized()
+    {
+        if (VerticalLabel)
+        {
+            labelStyle = "SearchSelectBaseComponent-verticalLabel";
+        }
+        else
+        {
+            labelStyle = "SearchSelectBaseComponent-horrizontalLabel";
+            labelPadding = "padding-right:0.5em;";
+        }
+    }
+}

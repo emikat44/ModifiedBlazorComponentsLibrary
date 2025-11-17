@@ -1,0 +1,43 @@
+﻿@inject IJSRuntime JSRuntime
+
+<div class="CopyToClipboardComponent-body">
+    <div class="CopyToClipboardComponent-label">@Label &nbsp;</div>
+    <div>@Text</div>
+    <Tooltip Title="Copy to Clipboard">
+        <ButtonComponent onClick="@(() => CopyTextToClipboard())" IconName="IconName.Copy"></ButtonComponent>
+    </Tooltip>
+</div>
+
+<style>
+    div.CopyToClipboardComponent-body {
+        display: inline-flex;
+        align-items: center;
+    }
+    div.CopyToClipboardComponent-label {
+        font-weight: bold;
+    }
+</style>
+
+<script>
+    window.clipboardCopy = {
+        copyText: function(text) {
+            navigator.clipboard.writeText(text).then(function () {
+                alert("Copied to clipboard!");
+            })
+            .catch(function (error) {
+                alert(error);
+            });
+        }
+    };
+</script>
+
+@code {
+    [Parameter] public string Text { get; set; }
+    [Parameter] public string Label { get; set; }
+
+    private async Task CopyTextToClipboard()
+    {
+        await JSRuntime.InvokeVoidAsync("clipboardCopy.copyText", Text);
+    }
+}
+

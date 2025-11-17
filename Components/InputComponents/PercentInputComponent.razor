@@ -1,0 +1,152 @@
+﻿@typeparam TNullableNumber
+@inherits InputBase<TNullableNumber>
+
+@if(!InLineLabel)
+{
+    <div class="PercentInputComponent-label">@Label</div>
+    <div class="input">
+        <Tooltip Title="@ToolTip">
+            <input @attributes="AdditionalAttributes" inputmode="decimal" @onchange="valueChanged" type="number" value="@percent" disabled="@Disabled" />
+            <span>%</span>
+        </Tooltip>
+        @* <input type="@InputType" @bind="NumberOutput" title="@ToolTip" class="PercentInputComponent-inputbox" step="1" @onclick="@OnClick" @onblur="@OnBlur" disabled="@Disabled"/> *@
+    </div>
+}
+
+@if (InLineLabel)
+{
+    <div class="PercentInputComponent-HorizontalView">
+        <div class="PercentInputComponent-label">@Label</div>
+        <div class="input" >
+            <Tooltip Title="@ToolTip">
+                <input @attributes="AdditionalAttributes" inputmode="decimal" @onchange="valueChanged" type="number" value="@percent" disabled="@Disabled" />
+                <span>%</span>
+            </Tooltip>
+            @* <input type="@InputType" @bind="NumberOutput" title="@ToolTip" class="PercentInputComponent-inputbox" step="1" @onclick="@OnClick" @onblur="@OnBlur" disabled="@Disabled"> *@
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Label { get; set; }
+    [Parameter] public string ToolTip { get; set; } = "";
+    [Parameter] public bool InLineLabel { get; set; } = false;
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public Action? onClick { get; set; }
+    [Parameter] public Action? onBlur { get; set; }
+
+    // public string InputType { get; set; } = "number";
+
+    decimal percent = 0;
+    Type type;
+
+    protected override void OnParametersSet()
+    {
+        type = Nullable.GetUnderlyingType(typeof(TNullableNumber)) ?? typeof(TNullableNumber);
+        if (CurrentValue != null)
+        {
+            percent = (decimal)(object)CurrentValue * 100;
+        }
+    }
+
+    protected override bool TryParseValueFromString(string value, out TNullableNumber result, out string validationErrorMessage)
+    {
+        // This method is required by InputBase, but the valueChanged method handles parsing.
+        result = default;
+        validationErrorMessage = null;
+        return false;
+    }
+
+    void valueChanged(ChangeEventArgs args)
+    {
+        var val = args.Value?.ToString();
+        if (decimal.TryParse(val, out decimal resultDecimal))
+        {
+            CurrentValue = (TNullableNumber)(object)(resultDecimal / 100);
+            _percentOutput = resultDecimal;
+            PercentOutputChanged.InvokeAsync(_percentOutput);
+        }
+        else
+        {
+            // Handle invalid input or set CurrentValue to default
+            CurrentValue = default;
+            _percentOutput = null;
+            PercentOutputChanged.InvokeAsync(_percentOutput);
+        }
+    }
+    public async Task OnClick() { onClick?.Invoke(); }
+    public async Task OnBlur() { onBlur?.Invoke(); }
+
+
+    private decimal? _percentOutput { get; set; }
+    [Parameter] public EventCallback<decimal?> PercentOutputChanged { get; set; }
+    [Parameter] public decimal? PercentOutput
+    {
+        get { return _percentOutput; }
+        set
+        {
+            bool equalValues = false;
+            if(_percentOutput==null && value == null)
+            {
+                equalValues = true;
+            }
+            else if (_percentOutput != null && _percentOutput.Equals(value))
+            {
+                equalValues = true;
+            }
+            if (!equalValues)
+            {
+                _percentOutput = value;
+                if (PercentOutputChanged.HasDelegate)
+                {
+                    PercentOutputChanged.InvokeAsync(_percentOutput);
+                }
+            }
+        }
+    }
+    // protected override void OnParametersSet()
+    // {
+    //     if (CurrentValue != null)
+    //     {
+    //         percent = (decimal)(object)CurrentValue * 100;
+    //     }
+    // }
+
+
+    // public async Task OnClick()
+    // {
+    //     // Console.WriteLine("TextInputComponent OnClick()");
+
+    //     onClick?.Invoke();
+
+    // }
+    // public async Task OnBlur()
+    // {
+    //     // Console.WriteLine("TextInputComponent OnClick()");
+
+    //     onBlur?.Invoke();
+
+    // }
+
+
+
+
+
+    //[Parameter]
+    //public string TextOutput { get; set; }
+    //[Parameter]
+    //public string updatedTextOutput { get; set; }
+    //[Parameter]
+    //public EventCallback<string> updatedTextOutputChanged { get; set; }
+
+
+    //private Task OnTextOutputChanged(string e)
+    //{
+    //    updatedTextOutput = e;
+    //    return updatedTextOutputChanged.InvokeAsync(updatedTextOutput);
+    //}
+}
+
+
+
+

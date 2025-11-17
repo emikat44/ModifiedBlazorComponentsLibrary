@@ -1,0 +1,145 @@
+﻿@inject clientAgent clientAgent
+
+@if(isLoading)
+{
+    <div>@Loading</div>
+}
+else
+{
+    <DialogComponent @ref="popupRef" HeaderText="Please Select Property Client Placed at:" PlaceholderText="@placeholderText" Label="@Label" Disabled="@Disabled">
+        <BodyContent>
+            <Grid @ref="grid" TItem="PropertieDtoV01"
+            Class="table table-hover table-bordered table-striped"
+            Data="propertyOptions"
+            AllowFiltering="true"
+            AllowPaging="true"
+            AllowRowClick="true"
+            OnRowClick="OnRowClick"
+            PageSize="50"
+            AllowSorting="true"
+            SelectedItemsChanged="OnSelectedItemsChanged"
+            Responsive="true"
+            EmptyText="@message">
+
+                <GridColumns>
+                    <GridColumn TItem="PropertieDtoV01" HeaderText="Property Name" PropertyName="Name" SortKeySelector="item => item.Name" FilterOperator="FilterOperator.StartsWith">
+                        @context?.Name
+                    </GridColumn>
+                    <GridColumn TItem="PropertieDtoV01" HeaderText="Status" PropertyName="Status" SortKeySelector="item => item.PropertyStatus" Filterable="false">
+                        @context?.PropertyStatus
+                    </GridColumn>
+                </GridColumns>
+
+            </Grid>
+        </BodyContent>
+    </DialogComponent>
+}
+@* 
+              DataProvider="PropertiesDataProvider"
+              AllowSelection="true"
+              SelectionMode="GridSelectionMode.Single"
+ *@
+@code {
+    private DialogComponent? popupRef = default!;
+
+    private List<PropertieDtoV01> propertyOptions = new List<PropertieDtoV01>();
+
+    private PropertieDtoV01? propertyOutput { get; set; }
+
+    private string? placeholderText;
+
+    private string message = "Properties Loading...";
+
+    Grid<PropertieDtoV01> grid = default!;
+
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public string ToolTip { get; set; } = "Select Property Placed at";
+    [Parameter] public string Label { get; set; } = "Property Placed at";
+
+    string Loading = "Properties Loading...";
+    bool isLoading = true;
+
+    [Parameter]
+    public int? PropertyOutput
+    {
+        get { return propertyOutput?.PropertyID; }
+        set
+        {
+            // Console.WriteLine("item called");
+            if (propertyOutput?.PropertyID != value)
+            {
+                propertyOutput = GetPropertyObject(value);
+                if (PropertyOutputChanged.HasDelegate)
+                {
+                    PropertyOutputChanged.InvokeAsync(propertyOutput?.PropertyID);
+                }
+            }
+        }
+    }
+
+    [Parameter]
+    public EventCallback<int?> PropertyOutputChanged { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await InitSetup();
+    }
+
+    private async Task InitSetup()
+    {
+
+        List<PropertieDtoV01> result = await clientAgent.PropertiesGet(1, null, null);
+
+        // PropertyDataRes result1 = await clientAgent.UIPropertyOptions();
+        // propertyOptions = result1.PropertyList;
+
+        propertyOptions = result;
+
+        propertyOutput = GetPropertyObject(PropertyOutput);
+
+        if(propertyOptions.Count<=0){ message = "No Options to Display"; }
+
+        isLoading = false;
+        StateHasChanged();
+    }
+
+    private IEnumerable<PropertieDtoV01> properties = default!;
+
+    private HashSet<PropertieDtoV01> selectedProperties = new();
+
+    private async Task<GridDataProviderResult<PropertieDtoV01>> PropertiesDataProvider(GridDataProviderRequest<PropertieDtoV01> request)
+    {
+        if (properties is null) // pull properties only one time for client-side filtering, sorting, and paging
+            properties = propertyOptions; // call a service or an API to pull the properties
+
+        // await grid.RefreshDataAsync();
+        return await Task.FromResult(request.ApplyTo(properties));
+    }
+
+    private Task OnSelectedItemsChanged(HashSet<PropertieDtoV01> properties)
+    {
+        selectedProperties = properties is not null && properties.Any() ? properties : new();
+        PropertyOutput = properties is not null && properties.Any() ? properties.FirstOrDefault()?.PropertyID : null;
+        placeholderText = GetPropertyObject(PropertyOutput)?.Name;
+        return Task.CompletedTask;
+    }
+
+    private async Task OnRowClick(GridRowEventArgs<PropertieDtoV01> args)
+    {
+        PropertyOutput = args.Item.PropertyID;
+        placeholderText = GetPropertyObject(PropertyOutput)?.Name;
+        popupRef.Close();
+    }
+
+    private PropertieDtoV01? GetPropertyObject(int? PropertyID)
+    {
+        PropertieDtoV01? response = null;
+        if (PropertyID != null)
+        {
+            response = propertyOptions.Where(x => x.PropertyID == PropertyID).FirstOrDefault();
+        }
+        return response;
+    }
+
+
+}

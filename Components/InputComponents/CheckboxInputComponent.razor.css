@@ -1,0 +1,13 @@
+﻿div.CheckboxInputComponent-inputbox {
+/*    width: 220px;*/
+    width: 100%;
+    border: none;
+    border-bottom: 2px silver inset;
+    height: 24px;
+}
+div.CheckboxInputComponent-label {
+    font-size: 0.8em;
+}
+div.CheckboxInputComponent-HorizontalView {
+    display: inline-flex;
+}

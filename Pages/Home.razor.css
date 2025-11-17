@@ -1,0 +1,17 @@
+﻿div.Home-Body {
+    width: 100%;
+    display: inline-flex;
+}
+div.Home-Components {
+    padding-right: 5em;
+    padding-left: 15em;
+}
+div.Home-Messages {
+    font-size: small;
+}
+div.Home-InLineCenter {
+    width: 100%;
+    display: inline-flex;
+    justify-content: center;
+    align-items: baseline;
+}

@@ -1,0 +1,27 @@
+﻿div.SelectBaseComponent-label {
+    font-size: 0.8em;
+    padding-top: 0.5em;
+    min-width: fit-content;
+}
+
+div.SelectBaseComponent-input {
+    font-size: .8em;
+/*    width: 100%;
+    height: 30px;*/
+}
+
+div.SelectBaseComponent-verticalLabel {
+    justify-content: center;
+}
+
+div.SelectBaseComponent-horrizontalLabel {
+    display: inline-flex;
+    align-items: baseline;
+}
+
+/*select {*/
+    /*    width: 220px;*/
+    /*height: 30px;
+}*/
+
+

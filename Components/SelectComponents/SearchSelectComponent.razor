@@ -1,0 +1,113 @@
+﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="autocomplete-container">
+    <input type="text"
+           class="autocomplete-input"
+           placeholder="@Placeholder"
+           disabled="@Disabled"
+           @bind="SearchText"
+           @bind:event="oninput"
+           @onfocus="ShowDropdown"
+           @onblur="HideDropdownDelayed"
+           @onkeyup="HandleKeyUp" />
+
+    @if (IsDropdownVisible && FilteredItems.Any())
+    {
+        <ul class="autocomplete-list">
+            @foreach (var item in FilteredItems)
+            {
+                var isSelected = item.Equals(FilteredItems[SelectedIndex]);
+                <li class="autocomplete-item @(isSelected ? "selected" : "")"
+                    @onmousedown="() => SelectItem(item)">
+                    @if (ItemTemplate == null)
+                    {
+                        @item.ItemName
+                    }
+                    else
+                    {
+                        @ItemTemplate(item.ItemName)
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter] public List<UISelectOptions> Items { get; set; } = new List<UISelectOptions>();
+    [Parameter] public EventCallback<UISelectOptions> OnItemSelected { get; set; }
+    [Parameter] public string Placeholder { get; set; } = "Type to search...";
+    [Parameter] public RenderFragment<string>? ItemTemplate { get; set; }
+    [Parameter] public bool Disabled { get; set; } = false;
+
+    private string SearchText { get; set; } = "";
+    private bool IsDropdownVisible { get; set; }
+    private List<UISelectOptions> FilteredItems { get; set; } = new List<UISelectOptions>();
+    private int SelectedIndex { get; set; } = -1;
+    private System.Timers.Timer? blurTimer;
+
+    protected override void OnParametersSet()
+    {
+        FilteredItems = Items.ToList();
+    }
+
+    private void ShowDropdown(FocusEventArgs e)
+    {
+        IsDropdownVisible = true;
+        UpdateFilteredItems();
+    }
+
+    private void HideDropdownDelayed(FocusEventArgs e)
+    {
+        // Delay hiding to allow click selection
+        blurTimer = new System.Timers.Timer(150);
+        blurTimer.Elapsed += (s, _) =>
+        {
+            IsDropdownVisible = false;
+            InvokeAsync(StateHasChanged);
+            blurTimer?.Dispose();
+        };
+        blurTimer.AutoReset = false;
+        blurTimer.Start();
+    }
+
+    private void UpdateFilteredItems()
+    {
+        FilteredItems = Items
+            .Where(i => string.IsNullOrEmpty(SearchText) ||
+                        i.ItemName.StartsWith(SearchText, StringComparison.OrdinalIgnoreCase) || i.ItemValue.StartsWith(SearchText, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        SelectedIndex = 0;
+    }
+
+    private void HandleKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "ArrowDown")
+        {
+            if (FilteredItems.Count > 0)
+                SelectedIndex = (SelectedIndex + 1) % FilteredItems.Count;
+        }
+        else if (e.Key == "ArrowUp")
+        {
+            if (FilteredItems.Count > 0)
+                SelectedIndex = (SelectedIndex - 1 + FilteredItems.Count) % FilteredItems.Count;
+        }
+        else if (e.Key == "Enter" && SelectedIndex >= 0 && SelectedIndex < FilteredItems.Count)
+        {
+            SelectItem(FilteredItems[SelectedIndex]);
+        }
+        else
+        {
+            UpdateFilteredItems();
+        }
+    }
+
+    private void SelectItem(UISelectOptions item)
+    {
+        SearchText = item.ItemName;
+        IsDropdownVisible = false;
+        OnItemSelected.InvokeAsync(item);
+    }
+}

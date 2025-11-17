@@ -1,0 +1,33 @@
+﻿div.ClientMemosComponent-Notes {
+    overflow-y: scroll;
+}
+
+div.ClientMemosComponent-Row {
+    width: 100%;
+    align-items: center;
+    height: 200px;
+}
+
+div.ClientMemosComponent-Row2 {
+    width: 100%;
+    align-items: center;
+    display: inline-flex;
+}
+
+div.ClientMemosComponent-Center {
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+}
+
+div.ClientMemosComponent-header {
+    font-weight: bold;
+}
+
+div.ClientMemosComponent-MemoInput {
+    width: 100%;
+}
+
+div.ClientMemosComponent-Padding {
+    padding-right: 1em;
+}

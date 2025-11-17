@@ -1,0 +1,51 @@
+﻿
+@if(!InLineLabel)
+{
+    <div class="PhoneInputComponent-label">@Label</div>
+    <div class="input">
+        <input type="tel" @bind="PhoneOutput" title="@ToolTip" class="PhoneInputComponent-inputbox" @onclick="@OnClick" pattern="^\+?1?\s*\(?\[0-9]{3}\)?[\s.-]?\[0-9]{3}[\s.-]?\[0-9]{4}$" inputmode="numeric" disabled="@Disabled">
+    </div>
+}
+
+@if (InLineLabel)
+{
+    <div class="PhoneInputComponent-HorizontalView">
+        <div class="PhoneInputComponent-label">@Label</div>
+        <div class="input" >
+            <input type="tel" @bind="PhoneOutput" title="@ToolTip" class="PhoneInputComponent-inputbox" @onclick="@OnClick" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" inputmode="numeric" disabled="@Disabled">
+        </div>
+    </div>
+}
+
+
+
+@code {
+    [Parameter] public string Label { get; set; }
+    [Parameter] public string ToolTip { get; set; } = "Enter Phone Number Here";
+    [Parameter] public bool InLineLabel { get; set; } = false;
+    [Parameter] public bool Disabled { get; set; } = false;
+    public string _InputType { get; set; } = "text";
+    private string? _phoneOutput { get; set; }
+
+    [Parameter] public string? PhoneOutput
+    {
+        get { return _phoneOutput; }
+        set
+        {
+            if (_phoneOutput != value)
+            {
+                _phoneOutput = value;
+                if (PhoneOutputChanged.HasDelegate) { PhoneOutputChanged.InvokeAsync(_phoneOutput); }
+            }
+        }
+    }
+    [Parameter] public EventCallback<string?> PhoneOutputChanged { get; set; }
+    [Parameter] public Action onClick { get; set; }
+
+    public async Task OnClick() { onClick?.Invoke(); }
+
+}
+
+
+
+

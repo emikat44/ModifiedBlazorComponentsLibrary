@@ -1,0 +1,325 @@
+﻿@page "/"
+@using System.Text.Json
+@using BlazorBootstrap
+@using ModifiedBlazorComponentsLibrary.Services
+@inject SharedFunctions SharedFunctions
+
+<PageTitle>Home</PageTitle>
+
+<div class="Home-Body">
+    <div class="Home-Components">
+        <div id="Checkboxes">
+            <CheckboxInputComponent @bind-CheckboxOutput="@disabled" TValue="bool"
+                                    Label="Disable All Components"
+                                    ToolTip="Disables all components on the form"
+                                    InLineLabel=@InLineLabel
+                                    LabelBehind=@labelBehind
+                                    onClick="@(()=>AddMessage("Disabled Checkbox OnClick"))"></CheckboxInputComponent>
+            <br />
+            <CheckboxInputComponent @bind-CheckboxOutput="@inLineLabel" TValue="int"
+                                    Label="Label In Line with Input"
+                                    ToolTip="Sets all input components in line with label"
+                                    InLineLabel=@InLineLabel
+                                    LabelBehind=@labelBehind
+                                    Disabled=@Disabled 
+                                    onClick="@(() => AddMessage("InLineLabel Checkbox OnClick"))"></CheckboxInputComponent>
+            <br />
+            <CheckboxInputComponent @bind-CheckboxOutput="@showSubmittedFormEventsOnly" TValue="string"
+                                    Label="Only Track Submit Event"
+                                    ToolTip="If checked, only form submit event will be tracked. If unchecked, all form events will be tracked."
+                                    InLineLabel=@InLineLabel
+                                    LabelBehind=@labelBehind
+                                    Disabled=@Disabled
+                                    onClick="@(() => AddMessage("Show Submitted Form Events Only Checkbox OnClick"))"></CheckboxInputComponent>
+            <br />
+            <CheckboxInputComponent @bind-CheckboxOutput="@labelBehind" TValue="bool"
+                                    Label="Label Behind Checkbox"
+                                    ToolTip="If checked, labels will be shown behind checkbox components"
+                                    InLineLabel=@InLineLabel
+                                    LabelBehind=@LabelBehind
+                                    Disabled=@Disabled
+                                    onClick="@(() => AddMessage("Label Behind Checkbox OnClick"))"></CheckboxInputComponent>
+        </div>
+        <br />
+        <div id="EditForm">
+            <EditForm Model="@MyModel" OnValidSubmit="ValidateForm">
+                <div id="InputComponents">
+                    <div><b><u>Input Components:</u></b></div>
+                    <TextInputComponent @bind-TextOutput="@MyModel.TextInputComponent"
+                                        Label="Text Input Here"
+                                        ToolTip="Enter Text Here"
+                                        Disabled="@Disabled"
+                                        InLineLabel=@InLineLabel
+                                        onClick="@(()=>AddMessage("TextInput OnClick"))"
+                                        onFocus="@(() => AddMessage("TextInput OnFocus"))"
+                                        onBlur="@(() => AddMessage("TextInput OnBlur"))"
+                                        onFocusOut="@(() => AddMessage("TextInput OnFocusOut"))"
+                                        onChange="@(() => AddMessage("TextInput OnChange"))"></TextInputComponent>
+                                        <br/>
+                    <TextAreaInputComponent @bind-TextOutput="@MyModel.TextAreaInputComponent"
+                                        Label="Text Area Input Here"
+                                        ToolTip="Enter Text Here"
+                                        Disabled="@Disabled"
+                                        InLineLabel=@InLineLabel
+                                        BoxHeight="96px"
+                                        onClick="@(() => AddMessage("TextAreaInput OnClick"))"></TextAreaInputComponent>
+                    <br />
+                    <DateInputComponent @bind-DateOutput="@MyModel.DateInputComponent_DateTime"
+                                        Label="Date and Time Input Here" 
+                                        Placeholder="MM/dd/yyyy"
+                                        Type="DateTime"
+                                        ToolTip="Enter Date and Time Here"
+                                        Disabled="@Disabled" 
+                                        InLineLabel = "@InLineLabel"
+                                        onChange="@(() => AddMessage("DateInputComponent_DateTime OnChange"))"></DateInputComponent>
+                    <br />
+                    <DateInputComponent @bind-DateOutput="@MyModel.DateInputComponent_DateOnly"
+                                        Label="Date Input Here"
+                                        LabelCss="font-weight:bold;"
+                                        InitDate="DateTime.Now"
+                                        Type="DateOnly"
+                                        ToolTip="Enter Date Here"
+                                        Disabled="@Disabled"
+                                        InLineLabel="@InLineLabel"
+                                        onChange="@(() => AddMessage("DateInputComponent_DateOnly OnChange"))"></DateInputComponent>
+                    <br />
+                    <NumberInputComponent @bind-NumberOutput="@MyModel.NumberInputComponent_Int"
+                                          Label="Number Input Here"
+                                          TValue="int?"
+                                          ToolTip="Enter Number Here"
+                                          InLineLabel=@InLineLabel
+                                          Disabled="@Disabled"
+                                          onClick="@(() => AddMessage("NumberInputComponent_Int OnClick"))"
+                                          onBlur="@(() => AddMessage("NumberInputComponent_Int OnBlur"))"></NumberInputComponent>
+                    <br />
+                    <NumberInputComponent @bind-NumberOutput="@MyModel.NumberInputComponent_Decimal"
+                                          Label="Number Input Here"
+                                          TValue="decimal?"
+                                          ToolTip="Enter Number Here"
+                                          InLineLabel=@InLineLabel
+                                          Step="0.1"
+                                          Disabled="@Disabled"
+                                          onClick="@(() => AddMessage("NumberInputComponent_Decimal OnClick"))"
+                                          onBlur="@(() => AddMessage("NumberInputComponent_Decimal OnBlur"))"></NumberInputComponent>
+                    @* <br />
+                    <PercentInputComponent @bind-PercentOutput="@MyModel.PercentInputComponent_Decimal"
+                                           Label="Percent Input Here"
+                                           TNullableNumber="decimal?"
+                                           AdditionalAttributes="AdditionalAttributes"
+                                           ToolTip="Enter Percent Here"
+                                           InLineLabel=@InLineLabel
+                                           Disabled="@Disabled"
+                                           onClick="@(() => AddMessage("PercentInputComponent_Decimal OnClick"))"
+                                           onBlur="@(() => AddMessage("PercentInputComponent_Decimal OnBlur"))"></PercentInputComponent> *@
+                    <br />
+                    @*FIXME fix phone pattern*@
+                    <PhoneInputComponent @bind-PhoneOutput="@MyModel.PhoneInputComponent"
+                                         Label="Phone Input Here"
+                                         ToolTip="Enter Phone Number Here"
+                                         InLineLabel=@InLineLabel
+                                         Disabled="@Disabled"
+                                         onClick="@(() => AddMessage("PhoneInputComponent OnClick"))"></PhoneInputComponent>
+                    <br />
+                    <ZipInputComponent @bind-ZipOutput="@MyModel.ZipInputComponent"
+                                         Label="Zip Code Input Here"
+                                         ToolTip="Enter Zip Code Here"
+                                         InLineLabel=@InLineLabel
+                                         Disabled="@Disabled"
+                                       onClick="@(() => AddMessage("ZipInputComponent OnClick"))"></ZipInputComponent>
+                </div>
+                <br />
+                <div id="InputComponents">
+                    <div><b><u>Select Components:</u></b></div>
+                    <SelectStateComponent @bind-SelectOutput="@MyModel.SelectStateComponent_Name"
+                                        ToolTip="Select a U.S. State"
+                                          Label="Select a State"
+                                        InLineLabel=@InLineLabel
+                                        Disabled="@Disabled"
+                                        ></SelectStateComponent> 
+                    <br />
+                    <SelectStateComponent @bind-SelectOutput="@MyModel.SelectStateComponent_Abbr"
+                                          ToolTip="Select a U.S. State"
+                                          UseAbr=true
+                                          NoLabel=true
+                                          Disabled="@Disabled"></SelectStateComponent> 
+                    <SelectStateComponent @bind-SelectOutput="@MyModel.SelectStateComponent_Searchable"
+                                          ToolTip="Search for a U.S. State"
+                                          Label="Search for a State"
+                                          InLineLabel=@InLineLabel
+                                          AllowSearch=true
+                                          Disabled="@Disabled"></SelectStateComponent> 
+                    <br />
+                    <SelectTitleComponent @bind-SelectOutput="@MyModel.SelectTitleComponent"
+                                        InLineLabel=@InLineLabel
+                                        Disabled="@Disabled"></SelectTitleComponent>
+                    <br />
+                    <SelectYesNoComponent @bind-SelectOutput="@MyModel.SelectYesNoComponent"
+                                            Label="Select Yes or No"
+                                            ToolTip="Select Yes or No"
+                                            Disabled ="@Disabled"
+                                            InLineLabel=@InLineLabel></SelectYesNoComponent>
+                </div>
+                <br />
+                <div>
+                    <div><b><u>Example Custom Components:</u></b></div>
+                    <Select5StateCustomComponent @bind-AreasSelected="@MyModel.Select5StateCustomComponent" Disabled="@Disabled">
+                    </Select5StateCustomComponent>
+                </div>
+                <div id="SubmitButtons">
+                    <div class="Home-InLineCenter">
+                        <ButtonComponent 
+                            LabelStr="Submit Form" 
+                            buttonType="submit" 
+                            onClick="@(() => AddMessage("Submit Button Clicked"))" 
+                            Disabled="@Disabled"></ButtonComponent>
+                         <div>or</div>
+                        <ButtonComponent IconName=CheckIcon
+                                         buttonType="submit"
+                                         onClick="@(() => AddMessage("Checked Button Clicked"))"
+                                         Disabled="@Disabled"></ButtonComponent>
+                    </div>
+                    <DialogComponent @ref="ValidateFormRef" HeaderText="Tracked Form Events:" FooterButtonsOn=false>
+                        <BodyContent>
+                            @foreach (string message in Messages)
+                            {
+                                <div>@message</div>
+                            }
+                        </BodyContent>
+                    </DialogComponent>
+                    <DialogComponent @ref="popupRef" HeaderText="My Form" FooterButtonsOn=false PopupTrigger="Button" Label="View Form Bindings">
+                        <BodyContent>
+                            @foreach(var key in MyModel.GetType().GetProperties())
+                            {
+                                string value = key.GetValue(MyModel, null)?.ToString() ?? "null";
+                                if (key.Name == "Select5StateCustomComponent")
+                                {
+                                    List<string> areas = (List<string>?)key.GetValue(MyModel, null) ?? new List<string>();
+                                    value = string.Join(", ", areas);
+                                    if (value.Length == 0)
+                                    {
+                                        value = "null";
+                                    }
+                                }
+                                <div><b>@key.Name:</b> @value</div>
+                            }
+                        </BodyContent>
+                    </DialogComponent>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+@code{
+    EditFormModel MyModel = new EditFormModel();
+    List<string> Messages = new List<string>();
+    IconName CheckIcon = IconName.Check;
+    Dictionary<string, object> AdditionalAttributes = new Dictionary<string, object> { };
+    DialogComponent? popupRef;
+    DialogComponent? ValidateFormRef;
+
+    public class EditFormModel
+    {
+        public string? TextInputComponent { get; set; }
+        public string? TextAreaInputComponent { get; set; }
+        public DateTime? DateInputComponent_DateTime { get; set; }
+        public DateTime? DateInputComponent_DateOnly { get; set; }
+        public int? NumberInputComponent_Int { get; set; }
+        public decimal? NumberInputComponent_Decimal { get; set; }
+        public decimal? PercentInputComponent_Decimal { get; set; }
+        public string? PhoneInputComponent { get; set; }
+        public string? ZipInputComponent { get; set; }
+        public string? SelectStateComponent_Name { get; set; }
+        public string? SelectStateComponent_Abbr { get; set; }
+        public string? SelectStateComponent_Searchable { get; set; }
+        public string? SelectTitleComponent { get; set; }
+        public string? SelectYesNoComponent { get; set; }
+        public List<string> Select5StateCustomComponent { get; set; } = new List<string>();
+    }
+
+    #region Local bools logic
+
+    bool disabled = false;
+    int inLineLabel = 1;
+    string showSubmittedFormEventsOnly = "Y";
+    bool labelBehind = true;
+
+    [Parameter] public bool Disabled
+    {
+        get { return disabled; }
+        set
+        {
+            if (disabled != value)
+            {   disabled = value;
+                disabled = value;
+                AdditionalAttributes = new Dictionary<string, object> { { "disabled", disabled } };
+                DisabledChanged.InvokeAsync(disabled);
+                StateHasChanged();
+            }
+        }
+    }
+    [Parameter] public EventCallback<bool> DisabledChanged { get; set; }
+    [Parameter] public bool InLineLabel
+    {
+        get { return SharedFunctions.IntToBool(inLineLabel); }
+        set
+        {
+            if (SharedFunctions.IntToBool(inLineLabel) != value)
+            {
+                inLineLabel = (int)SharedFunctions.BoolToInt(value);
+                if (HorizontalViewChanged.HasDelegate)
+                {
+                    HorizontalViewChanged.InvokeAsync(SharedFunctions.IntToBool(inLineLabel));
+                }
+            }
+        }
+    }
+    [Parameter] public EventCallback<bool> HorizontalViewChanged { get; set; }
+    [Parameter] public bool ShowSubmittedFormEventsOnly
+    {
+        get { return SharedFunctions.StringToBool(showSubmittedFormEventsOnly); }
+        set
+        {
+            if (SharedFunctions.StringToBool(showSubmittedFormEventsOnly) != value)
+            {
+                showSubmittedFormEventsOnly = SharedFunctions.BoolToString(value);
+                ShowSubmittedFormEventsOnlyChanged.InvokeAsync(SharedFunctions.StringToBool(showSubmittedFormEventsOnly));
+            }
+        }
+    }
+    [Parameter] public EventCallback<bool> ShowSubmittedFormEventsOnlyChanged { get; set; }
+    [Parameter]
+    public bool LabelBehind
+    {
+        get { return labelBehind; }
+        set
+        {
+            if (labelBehind != value)
+            {
+                labelBehind = value;
+                LabelBehindChanged.InvokeAsync(labelBehind);
+            }
+        }
+    }
+    [Parameter] public EventCallback<bool> LabelBehindChanged { get; set; }
+    #endregion
+
+
+    public void AddMessage(string message)
+    {
+        if(!ShowSubmittedFormEventsOnly)
+        {
+            message = DateTime.Now.ToString("MM/dd/yyyy hh:mm:ss tt") + " - " + message;
+            Messages.Insert(0,message);
+            StateHasChanged();
+        }
+    }
+
+    public void ValidateForm()
+    {
+        string firstLine = DateTime.Now.ToString("MM/dd/yyyy hh:mm:ss tt") + " - " + $"Form Valid and Submitted";
+        Messages.Insert(0, firstLine);
+        if (ValidateFormRef != null) { ValidateFormRef.Open(); }
+        StateHasChanged();
+    }
+    
+}

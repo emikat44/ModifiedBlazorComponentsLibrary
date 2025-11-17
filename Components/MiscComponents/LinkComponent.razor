@@ -1,0 +1,88 @@
+﻿@inject NavigationManager MyNavigationManager
+@using System;
+@using System.Collections;
+@using System.Collections.Specialized;
+
+@*<button style="@buttonStyle" class="@LinkClass" onclick="@OnClick">@Label</button>*@
+<a href="@GetURLString()" style="@buttonStyle" class="@LinkClass" @onclick='@(() => OnClick())' target="@LinkModel.Target">@Label</a>
+
+@code {
+    [Parameter]
+    public UILinkModel LinkModel { get; set; }
+    [Parameter]
+    public string Label { get; set; }
+    [Parameter]
+    public string LinkClass { get; set; }
+    [Parameter] 
+    public Action onclick { get; set; }
+
+    private string buttonStyle { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        this.UpdateLinkColor();
+
+    }
+
+    public string GetURLString()
+    {
+        var urlString = "";
+        if (LinkModel != null && (LinkModel.URLParams != null || LinkModel.URLID != null))
+        {
+            urlString = LinkModel.URLParams + LinkModel.URLID;
+        }
+        else
+        {
+            urlString = "javascript:void(0)";
+        }
+        return urlString;
+    }
+
+    // Blazor: get query parm from the URL
+    string GetQueryParms()
+    {
+        var uri = MyNavigationManager.Uri;
+        var uriBase = MyNavigationManager.BaseUri;
+        var qParams = uri.Replace(uriBase, "");
+
+        //string[] paramArr = qParams.Split("/");
+        //var paramList = new List<string>();
+
+        //foreach (var param in paramArr) paramList.Add(param);
+
+        return qParams;
+    }
+
+    public async Task OnClick()
+    {
+        onclick?.Invoke();
+        StateHasChanged();
+        this.UpdateLinkColor();
+    }
+
+    public void UpdateLinkColor()
+    {
+        if (LinkModel?.activeLinkPages != null)
+        {
+            foreach (var pageURL in LinkModel.activeLinkPages)
+            {
+                Console.WriteLine("pageURL: " + pageURL + ", params: " + this.GetQueryParms());
+                if (pageURL == this.GetQueryParms())
+                {
+                    buttonStyle = "color:red;";
+                    break;
+                }
+                else
+                {
+                    buttonStyle = "";
+                }
+            }
+        }
+        else 
+        {
+            buttonStyle = "";
+        }
+        StateHasChanged();
+    }
+
+}

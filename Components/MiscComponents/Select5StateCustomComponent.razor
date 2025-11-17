@@ -1,0 +1,219 @@
+﻿@inject HttpClient HttpClient
+
+<div id="select5-state-custom">
+    <div class="Select5StateCustom-Label">Type state and select up to 5 from list</div>
+    @if (showMax5AreasNote)
+    {
+        <div class="Select5StateCustom-Alert">Maximum of 5 areas</div>
+    }
+    <div id="select5-state-custom-input-wrapper" onclick="@(() => showAutoSelect())">
+        <div class="Select5StateCustom-Input">
+            <span class="Select5StateCustom-Select Select5StateCustom-SelectContainer">
+                <div id="select5-state-custom-selection">
+                    <span class="Select5StateCustom-SelectSelection" role="combobox" aria-haspopup="true" aria-expanded="false" tabindex="-1">
+                        <ul class="Select5StateCustom-SelectSelectionRendered">
+                            @foreach (string area in areasSelected)
+                            {
+                                <li class="Select5StateCustom-SelectSelectionChoice" title="@area">
+                                    <Icon Name="IconName.XLg" onclick="@(()=>RemoveItem(area))"></Icon>
+                                    @area
+                                </li>
+                            }
+                        </ul>
+                    </span>
+                </div>
+                @if (showAutoSelectbool)
+                {
+                    <div class="Select5StateCustom-MinContent">
+                        <AutoComplete @bind-Value="areaText"
+                            StringFilterOperator="StringFilterOperator.Contains"
+                            Style="width:min-content"
+                            TItem="SearchObject"
+                            DataProvider="DataProvider"
+                            PropertyName="SearchString"
+                            Placeholder=""
+                            Disabled="@(_disabled || Disabled)"
+                            OnChanged="(SearchObject area) => OnAutoCompleteChanged(area)" /> 
+                    </div>
+                }
+            </span>
+        </div>
+        <div class="Select5StateCustom-SelectOptions"><span class="Select5StateCustom-SelectOptionsLabel">Selected options:</span> <span id="selected-values-display">@selectedOptionsDisplay</span></div>
+        <div class="Select5StateCustom-ErrorMessage" data-default-text="*Enter City, Neighborhood or Area">*Select or Enter an Area</div>
+    </div>
+</div>
+
+@code {
+
+    [Parameter] public string[] previouslySelected { get; set; } = new string[] { };
+    [Parameter] public bool Disabled { get; set; } = false;
+
+    private List<string> areasSelected { get; set; } = new List<string>();
+    [Parameter] public List<string> AreasSelected
+    {
+        get { return areasSelected; }
+        set
+        {
+            if (!EqualityComparer<List<string>>.Default.Equals(areasSelected, value))
+            {
+                if (AreasSelectedChanged.HasDelegate)
+                {
+                    AreasSelectedChanged.InvokeAsync(areasSelected);
+                }
+                StateHasChanged();
+            }
+        }
+    }
+    [Parameter] public EventCallback<List<string>?> AreasSelectedChanged { get; set; }
+
+    private string areaText;
+    bool showAutoSelectbool = false;
+    bool showMax5AreasNote = false;
+    bool _disabled = false;
+
+    string prevSelectedAreas = "";
+    string selectedOptionsDisplay = "None";
+    List<SearchObject> AreasList = new List<SearchObject>();
+    List<UIStateOption> AllStates = new List<UIStateOption>();
+
+    private class UIStateOption
+    {
+        public string abbreviation { get; set; }
+        public string name { get; set; }
+    }
+    private class SearchObject
+    {
+        public string SearchString { get; set; }
+        public string DisplayString { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        AllStates = await this.HttpClient.GetFromJsonAsync<List<UIStateOption>>("sample-data/USStatelist.json");
+        AreasList = new List<SearchObject>();
+        foreach (UIStateOption state in AllStates)
+        {
+            AreasList.Add(new SearchObject { SearchString = state.name + " " + state.abbreviation, DisplayString = state.name});
+        }
+
+        if(previouslySelected.Length>0){
+            selectedOptionsDisplay = "";
+            foreach(string area in previouslySelected)
+            {
+                areasSelected.Add(AllStates.Where(x => x.name.ToUpper() == area.ToUpper()).First().name);
+                selectedOptionsDisplay += area.Trim() + ", ";
+            }
+        }
+        selectedOptionsDisplay = selectedOptionsDisplay.Trim().TrimEnd(',').TrimStart(',').Trim();
+
+        if (areasSelected.Count >= 5)
+        {
+            _disabled = true;
+            showAutoSelectbool = false;
+        }
+        else 
+        {
+            _disabled = false;
+            showMax5AreasNote = false;
+        }
+    }
+
+    private async Task<AutoCompleteDataProviderResult<SearchObject>> DataProvider(AutoCompleteDataProviderRequest<SearchObject> request)
+    {
+        if (AreasList is null) // pull values only one time for client-side autocomplete
+        {
+            AllStates = await this.HttpClient.GetFromJsonAsync<List<UIStateOption>>("sample-data/USStatelist.json");
+            AreasList = new List<SearchObject>();
+            foreach (UIStateOption state in AllStates)
+            {
+                AreasList.Add(new SearchObject { SearchString = state.name + " " + state.abbreviation, DisplayString = state.name });
+            }
+        }
+
+        return await Task.FromResult(request.ApplyTo(AreasList));
+    }
+
+    private void OnAutoCompleteChanged(SearchObject area)
+    {
+        if (area != null)
+        {
+
+            areasSelected.Add(area.DisplayString);
+
+            if (selectedOptionsDisplay == "None")
+            {
+                selectedOptionsDisplay = area.DisplayString.Trim();
+            }
+            else {
+
+                selectedOptionsDisplay += ", " + area.DisplayString.Trim();
+            }
+        }
+        
+        showAutoSelectbool = false;
+        areaText = "";
+
+        if (areasSelected.Count >= 5)
+        {
+            _disabled = true;
+            showAutoSelectbool = false;
+        }
+        else
+        {
+            _disabled = false;
+        }
+        StateHasChanged();
+    }
+
+    private string GetValue(UIStateOption area)
+    {
+        string val = "";
+        val = area.name + "|" + area.abbreviation;
+        return val;
+    }
+
+    public void RemoveItem(string area ){
+        if(Disabled==false)
+        {
+            areasSelected.Remove(area);
+            selectedOptionsDisplay = selectedOptionsDisplay.Replace(area, "");
+            selectedOptionsDisplay = selectedOptionsDisplay.Trim().TrimEnd(',');
+            selectedOptionsDisplay = selectedOptionsDisplay.TrimStart(',').TrimStart();
+            selectedOptionsDisplay = selectedOptionsDisplay.Replace(" ,", "");
+        }
+        StateHasChanged();
+    }
+    public void AddItem(string area)
+    {
+        areasSelected.Add(area);
+        StateHasChanged();
+    }
+
+    public void showAutoSelect() 
+    {
+
+            if (areasSelected.Count >= 5)
+            {
+                _disabled = true;
+                showAutoSelectbool = false;
+                showMax5AreasNote = true;
+
+            }
+            else
+            {
+                _disabled = false;
+                showAutoSelectbool = true;
+                showMax5AreasNote = false;
+            }
+    }
+
+    public void hideAutoSelect()
+    {
+        if(areaText?.Length==0)
+        {
+            _disabled = true;
+            showAutoSelectbool = false;
+            StateHasChanged();
+        }    
+    }
+}

@@ -1,0 +1,30 @@
+﻿@if (!OnWhite)
+{
+    <div class="base backgroundBlack">
+        <div class="position1">
+            <div class="iconDetails">
+                <div class="loading">@LoadingMessage</div>
+                <div class="spinner spinner-border" role="status"></div>
+            </div>
+        </div>
+    </div>
+}
+@if (OnWhite)
+{
+    <div class="base">
+        <div class="position1">
+            <div class="iconDetails2">
+                <div class="loading">@LoadingMessage</div>
+                <div class="spinner spinner-border" role="status"></div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string LoadingMessage { get; set; } = "Loading...";
+    [Parameter]
+    public bool OnWhite { get; set; } = false;
+
+}

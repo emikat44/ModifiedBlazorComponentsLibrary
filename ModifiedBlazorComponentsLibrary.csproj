@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Remove="Components\InputComponents\CheckboxInputYNComponent.razor" />
+    <Content Remove="Components\MiscComponents\ClientMemosComponent.razor" />
+    <Content Remove="Components\MiscComponents\LinkComponent.razor" />
+    <Content Remove="Components\MiscComponents\LoadingComponent.razor" />
+    <Content Remove="Components\MiscComponents\PropertySearchDialogComponent.razor" />
+    <Content Remove="Components\SelectComponents\Select01.razor" />
+    <Content Remove="Components\SelectComponents\SelectAdSourceComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectBaseComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectBathroomComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectBedroomComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectClientStatus.razor" />
+    <Content Remove="Components\SelectComponents\SelectDriveOutApptOutcomeComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectDriveOutOfferOutcomeComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectICComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectLeadTypeComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectLocatorComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectMarketComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectNoteTypesComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectPhoneTypeComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectPropertyComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectReasonForNonQualifiedComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectReasonLostLeaseComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectReferralTypeComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectSecondaryAdSourceComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectStoreComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectUser2Component.razor" />
+    <Content Remove="Components\SelectComponents\SelectUserComponent.razor" />
+    <Content Remove="Components\SelectComponents\SelectWasherDryerComponent.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Components\MiscComponents\ClientMemosComponent.razor.css" />
+    <None Remove="Components\MiscComponents\LinkComponent.razor.css" />
+    <None Remove="Components\MiscComponents\LoadingComponent.razor.css" />
+    <None Remove="Components\SelectComponents\Select01.razor.css" />
+    <None Remove="Components\SelectComponents\SelectBaseComponent.razor.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Blazor.Bootstrap" Version="3.4.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.19" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.19" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
+  </ItemGroup>
+
+</Project>

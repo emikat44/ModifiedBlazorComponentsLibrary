@@ -1,0 +1,14 @@
+﻿div.SearchSelectBaseComponent-label {
+    font-size: 0.8em;
+    padding-top: 0.5em;
+}
+div.SearchSelectBaseComponent-input {
+    font-size: .8em;
+}
+div.SearchSelectBaseComponent-verticalLabel {
+    justify-content: center;
+}
+div.SearchSelectBaseComponent-horrizontalLabel {
+    display: inline-flex;
+    align-items: baseline;
+}

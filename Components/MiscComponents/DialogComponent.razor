@@ -1,0 +1,126 @@
+﻿@* @{
+       var showClass = IsVisible ? "d-block" : "d-none";
+   }
+
+   <div class="dialogPosition toast-container p-3 @showClass" data-bs-autohide="true" data-bs-delay="5000">
+       <div class="backgroundColor toast show" role="alert" aria-live="assertive" aria-atomic="true">
+           <div class="toast-header">
+               <strong class="me-auto">@HeaderText</strong>
+               <button type="button" class="btn-close" aria-label="Close" @onclick="Close"></button>
+           </div>
+
+           <div class="scrollable1 toast-body">
+               @BodyContent
+           </div>
+       </div>
+   </div> *@
+
+<Modal @ref="modal" title="@HeaderText" IsVerticallyCentered="true" IsScrollable="true">
+    <BodyTemplate>
+        @BodyContent
+    </BodyTemplate>
+
+
+    <FooterTemplate>
+        @if(FooterButtonsOn) {
+            <Button Color="ButtonColor.Secondary" @onclick="OnHideModalClick">Close</Button>
+            <Button Color="ButtonColor.Primary" @onclick="@(() => SaveButtonClick())">@SaveButtonLabel</Button>
+        }
+        @if(showDeleteButton)
+        {
+            <Button Color="ButtonColor.Danger" @onclick="@(() => OnShowDelModalClick())">Delete</Button>
+        }
+
+    </FooterTemplate>
+</Modal>
+<Modal @ref="DeleteModel" title="Confirm Delete" IsVerticallyCentered="true" IsScrollable="true">
+    <BodyTemplate>
+        Are you sure you want to delete this item? This action cannot be undone.
+    </BodyTemplate>
+    <FooterTemplate>
+            <Button Color="ButtonColor.Secondary" @onclick="OnHideDelModalClick">Cancel</Button>
+            <Button Color="ButtonColor.Danger" @onclick="@(() => DeleteButtonClick())">Delete</Button>
+    </FooterTemplate>
+</Modal>
+
+@if (PopupTrigger == "TextInputComponent")
+{
+    <TextInputComponent ToolTip="@ToolTip" InLineLabel="true" Label="@Label" TextOutput="@PlaceholderText" onClick="@(()=>OnShowModalClick())" Disabled=@Disabled></TextInputComponent>
+}
+else if (PopupTrigger == "Link")
+{
+    <Tooltip Title="@ToolTip"><a href="javascript:void(0)" @onclick="@(() => OnShowModalClick())">@Label</a></Tooltip>
+}
+else if (PopupTrigger == "Button")
+{
+    <Tooltip Title="@ToolTip"><ButtonComponent LabelStr="@Label" onClick="@(() => OnShowModalClick())"></ButtonComponent></Tooltip>
+}
+
+
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
+    [Parameter] public string? HeaderText { get; set; }
+    [Parameter] public RenderFragment? BodyContent { get; set; }
+    [Parameter] public string? PlaceholderText { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool FooterButtonsOn { get; set; } = false;
+    [Parameter] public string? PopupTrigger { get; set; } = null; //TextInputComponent or Link
+    [Parameter] public string SaveButtonLabel { get; set; } = "Select";
+    [Parameter] public Action onSaveButtonClick { get; set; }
+    [Parameter] public Action? onDeleteButtonClick { get; set; }
+    [Parameter] public bool showDeleteButton { get; set; } = false;
+    [Parameter] public bool Disabled { get; set; } = false;
+    [Parameter] public string? ToolTip { get; set; } = "";
+
+    private Modal modal = default!;
+    private Modal DeleteModel = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Console.WriteLine("DialogComponent OnInitializedAsync()");
+    }
+
+    private async Task OnShowModalClick() { 
+        if(!Disabled)
+        {
+            await modal.ShowAsync();
+        }
+    }
+    private async Task OnShowDelModalClick() { await DeleteModel.ShowAsync(); }
+
+    private async Task OnHideModalClick() { await modal.HideAsync(); }
+    private async Task OnHideDelModalClick() { await DeleteModel.HideAsync(); }
+
+    public Task Close() => OnHideModalClick();
+    public Task Open() => OnShowModalClick();
+
+    public async Task SaveButtonClick()
+    {
+        onSaveButtonClick.Invoke();
+        await modal.HideAsync();
+    }
+    public async Task DeleteButtonClick()
+    {        
+        onDeleteButtonClick?.Invoke();
+        await DeleteModel.HideAsync();
+        await modal.HideAsync();
+    }
+
+    // public void Show(string headerText = "")
+    // {
+    //     HeaderText = headerText;
+    //     BodyContent = bodyText;
+    //     IsVisible = true;
+    //     StateHasChanged();
+    // }
+
+    // private void Close()
+    // {
+    //     HeaderText = string.Empty;
+    //     BodyText = string.Empty;
+    //     IsVisible = false;
+    //     StateHasChanged();
+    // }
+}
